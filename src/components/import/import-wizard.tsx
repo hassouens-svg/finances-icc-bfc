@@ -166,7 +166,7 @@ export function ImportWizard({ kind, churches, donationTypes, categories }: { ki
                 <ColSelect label="N° de chèque" value={om.cheque} onChange={(v) => setOm({ ...om, cheque: v })} headers={sheet.headers} />
               </div>
               <div className="rounded-xl border border-border p-3.5">
-                <p className="mb-2 text-[13px] font-medium">Colonnes de montants {om.amounts.length > 1 && <span className="font-normal text-muted">— une colonne par type de don (format « une ligne par culte »)</span>}</p>
+                <p className="mb-2 text-[13px] font-medium">Colonnes de montants</p>
                 <div className="space-y-2">
                   {om.amounts.map((a, i) => (
                     <div key={i} className="flex flex-wrap items-center gap-2">
@@ -204,7 +204,7 @@ export function ImportWizard({ kind, churches, donationTypes, categories }: { ki
                 <ColSelect label="Notes" value={em.notes} onChange={(v) => setEm({ ...em, notes: v })} headers={sheet.headers} />
               </div>
               <Field label="Moyen par défaut"><Select value={defaultMethod} onChange={(e) => setDefaultMethod(e.target.value)} className="sm:w-64"><option value="bank_transfer">Virement</option><option value="card">Carte</option><option value="cheque">Chèque</option><option value="cash">Espèces</option></Select></Field>
-              {unknownCats.length > 0 && <p className="rounded-xl bg-accent-soft px-3 py-2 text-[13px] text-accent-strong">Nouvelles catégories créées automatiquement : {unknownCats.slice(0, 8).join(", ")}{unknownCats.length > 8 ? "…" : ""}</p>}
+              {unknownCats.length > 0 && <p className="rounded-xl bg-accent-soft px-3 py-2 text-[13px] text-accent-strong">Nouvelles catégories : {unknownCats.slice(0, 8).join(", ")}{unknownCats.length > 8 ? "…" : ""}</p>}
             </>
           )}
         </CardBody>

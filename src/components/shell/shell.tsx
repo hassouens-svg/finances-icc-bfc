@@ -39,7 +39,7 @@ function NavLink({ item, pathname, badge, onClick }: { item: NavItem; pathname: 
       aria-current={active ? "page" : undefined}
       className={cn(
         "group flex h-9 items-center gap-2.5 rounded-xl px-2.5 text-[14px] transition-colors",
-        active ? "bg-accent-soft font-medium text-accent-strong" : "text-fg/80 hover:bg-surface-2 hover:text-fg",
+        active ? "bg-bg font-medium text-fg shadow-[0_1px_2px_rgba(16,16,24,0.06),0_0_0_1px_rgba(16,16,24,0.05)]" : "text-fg/75 hover:bg-bg/70 hover:text-fg",
       )}
     >
       <Icon className={cn("size-[18px] shrink-0", active ? "text-accent" : "text-muted group-hover:text-fg")} strokeWidth={1.8} />
@@ -64,8 +64,8 @@ function NavList({ pathname, canAdmin, badges, onNavigate, modules, canTeam }: {
       {NAV.filter((g) => !g.adminOnly || canAdmin).filter((g) => g.items.some((it) => visible(it.href, { canAdmin, modules, canTeam }))).map((g, i) => (
         <div key={i} className="space-y-0.5">
           {g.label && (
-            <p className="flex items-center gap-2 px-2.5 pb-1 text-[11px] font-medium uppercase tracking-[0.08em] text-muted">
-              {g.num && <span className="num grid size-[18px] place-items-center rounded-md bg-accent-soft text-[10px] font-semibold tracking-normal text-accent-strong">{g.num}</span>}
+            <p className="flex items-center gap-1.5 px-2.5 pb-1 text-[10.5px] font-semibold uppercase tracking-[0.1em] text-muted/80">
+              {g.num && <span className="num text-accent/80">{String(g.num).padStart(2, "0")}</span>}
               <span className="truncate">{g.label}</span>
             </p>
           )}
@@ -229,7 +229,7 @@ export function Shell(p: ShellProps) {
   return (
     <div className="min-h-dvh bg-surface">
       {/* Sidebar (ordinateur) */}
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[264px] flex-col border-r border-border bg-bg lg:flex">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[264px] flex-col border-r border-border bg-surface lg:flex">
         <div className="px-4 pb-3 pt-5">
           <Link href="/app"><Logo image={<ChurchLogo src={p.brandLogo} alt="Logo de l'église mère" />} /></Link>
         </div>
@@ -245,7 +245,7 @@ export function Shell(p: ShellProps) {
       </aside>
 
       {/* En-tête */}
-      <header className="sticky top-0 z-20 border-b border-border bg-bg/85 backdrop-blur-md lg:ml-[264px]">
+      <header className="sticky top-0 z-20 border-b border-border bg-bg/85 backdrop-blur-md lg:ml-[264px] lg:border-transparent lg:bg-surface/80">
         <div className="flex h-14 items-center gap-2 px-4 sm:px-6 lg:h-16 lg:px-8">
           <Link href="/app" className="lg:hidden" aria-label="Accueil"><ChurchLogo src={p.brandLogo} alt="Accueil" className="size-8 rounded-[9px]" /></Link>
           <div className="min-w-0 lg:hidden">

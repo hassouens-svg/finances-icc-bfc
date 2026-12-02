@@ -45,7 +45,7 @@ export default async function DonorPage({ params }: { params: Promise<{ id: stri
               <DetailList items={years.map((y) => [String(y), <span key={y} className="num">{formatEuro(lines.filter((l) => new Date(l.date).getUTCFullYear() === y).reduce((a, l) => a + l.amountCents, 0))}</span>])} />
               {settings.fiscalReceipts ? (
                 <div className="mt-3 flex flex-wrap gap-2">{years.map((y) => <Button key={y} asChild variant="secondary" size="sm"><a href={`/api/receipt/${d.$id}?year=${y}`}><FileText /> Reçu fiscal {y}</a></Button>)}</div>
-              ) : <p className="mt-3 text-[12px] text-muted">Reçus fiscaux désactivés (Administration › Alertes & paramètres).</p>}
+              ) : <p className="mt-3 text-[12px] text-muted">Reçus fiscaux désactivés</p>}
             </CardBody>
           </Card>
         </div>

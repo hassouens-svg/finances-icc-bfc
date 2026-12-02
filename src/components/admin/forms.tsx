@@ -93,7 +93,6 @@ function ChurchAccessFields() {
     <div className="space-y-3 rounded-xl border border-accent/25 bg-accent-soft/40 p-3.5">
       <div>
         <p className="text-[14px] font-medium">Accès de l&apos;église</p>
-        <p className="text-[12px] text-muted">Le compte du responsable de l&apos;église : il voit et gère tout pour son église et crée lui-même les accès de son équipe. Pour l&apos;église mère : il pilote toutes les églises (sauf le journal d&apos;audit, réservé au super admin).</p>
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
         <FieldErr name="accessName" label="Nom du responsable"><Input id="accessName" name="accessName" placeholder="Prénom Nom" required /></FieldErr>

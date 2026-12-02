@@ -11,7 +11,7 @@ export default function ForgotPage() {
     <AuthShell>
       <Link href="/" className="mb-6 inline-flex items-center gap-1 text-[13px] text-muted hover:text-fg"><ChevronLeft className="size-4" />Retour à la connexion</Link>
       <h1 className="text-[26px] font-semibold tracking-tight">Mot de passe oublié</h1>
-      <p className="mb-8 mt-1.5 text-[15px] text-muted">Indiquez votre email : nous vous enverrons un lien pour choisir un nouveau mot de passe.</p>
+      <div className="mb-8" />
       <ActionForm action={requestResetAction} className="space-y-4" resetOnSuccess>
         <Field label="Adresse email" htmlFor="email">
           <Input id="email" name="email" type="email" autoComplete="email" required />

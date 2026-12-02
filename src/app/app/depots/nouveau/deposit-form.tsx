@@ -39,7 +39,7 @@ export function DepositForm({ churchId, accounts, sessions, cashInHand }: { chur
               ))}
             </div>
             {mode === "sessions" ? (
-              sessions.length === 0 ? <p className="text-[14px] text-muted">Toutes les séances validées sont déjà déposées. 🎉</p> : (
+              sessions.length === 0 ? <p className="text-[14px] text-muted">Rien à déposer</p> : (
                 <ul className="space-y-2">
                   {sessions.map((s) => {
                     const on = selected.includes(s.id);
@@ -95,7 +95,6 @@ export function DepositForm({ churchId, accounts, sessions, cashInHand }: { chur
             <div className="flex justify-between border-t border-border pt-3 text-[17px] font-semibold"><span>Total déposé</span><span className="num text-accent">{formatEuro(cash + cheque)}</span></div>
             <div className="flex justify-between text-[13px]"><span className="text-muted">En caisse actuellement</span><span className="num">{formatEuro(cashInHand)}</span></div>
             {cash + cheque > cashInHand && <p className="rounded-xl bg-warning-soft px-3 py-2 text-[12px] font-medium text-warning">Le dépôt dépasse l&apos;argent en caisse (des dépenses ont peut-être été payées en espèces). Vérifiez le montant réellement remis à la banque.</p>}
-            <p className="text-[12px] text-muted">Une fois « Déposé », la caisse diminue et la banque augmente du même montant.</p>
             <SubmitButton size="lg" className="w-full" disabled={cash + cheque <= 0}>Enregistrer le dépôt</SubmitButton>
           </CardBody>
         </Card>

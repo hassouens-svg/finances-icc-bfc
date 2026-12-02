@@ -23,7 +23,7 @@ export async function TeamCard({ ctx, church }: { ctx: AppContext; church: Churc
         action={manage ? <CreateAccountDialog churches={[{ value: church.$id, label: church.name }]} defaultChurchId={church.$id} /> : undefined}
       />
       <ul className="divide-y divide-border border-t border-border">
-        {members.length === 0 && <li className="px-5 py-6 text-[14px] text-muted">Aucun membre. Créez au moins l&apos;accès du responsable ou du trésorier.</li>}
+        {members.length === 0 && <li className="px-5 py-6 text-[14px] text-muted">Aucun membre</li>}
         {members.map((m) => {
           const u = infos.find((x) => x.$id === m.userId);
           const pending = u && !u.emailVerification;

@@ -60,7 +60,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   const toApprove = expenses.filter((e) => { const r = currentRole(e); return r && canApproveAs(ctx, ((e as unknown) as { churchId: string }).churchId, r); });
   const pendingReimb = reimb.filter((r) => r.status !== "approved");
   const alerts = await computeAlerts(ctx, movements, accounts);
-  const delta = (a: number, b: number) => (b ? `${a >= b ? "+" : ""}${Math.round(((a - b) / Math.abs(b)) * 100)} % vs ${prev.label.toLowerCase()}` : prev.label);
+  const delta = (a: number, b: number) => (b ? `${a >= b ? "+" : ""}${Math.round(((a - b) / Math.abs(b)) * 100)} %` : "—");
   const isAll = ctx.view === "all";
   const see = (m: Parameters<typeof canSeeModule>[1]) => canSeeModule(ctx, m);
   const charges = !isAll && ctx.activeChurch ? await chargesOverview(ctx, ctx.activeChurch.$id) : null;
@@ -78,19 +78,8 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   }).sort((a, b) => b.in - a.in) : [];
   return (
     <>
-      <PageHeader eyebrow={<span className="text-[13px] font-medium text-accent">{isAll ? `${ctx.scopeIds.length} églises · Bourgogne-Franche-Comté` : "Tableau de bord"}</span>} title={title} actions={<PeriodFilter value={period.key} from={sp.from} to={sp.to} />} />
+      <PageHeader eyebrow={<span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">{isAll ? `${ctx.scopeIds.length} églises · Bourgogne-Franche-Comté` : "Tableau de bord"}</span>} title={title} actions={<PeriodFilter value={period.key} from={sp.from} to={sp.to} />} />
       {checklist}
-      <nav aria-label="Modules" className="-mx-4 mb-5 overflow-x-auto px-4 sm:mx-0 sm:px-0">
-        <div className="flex w-max gap-2 xl:grid xl:w-full xl:grid-cols-8">
-          {MODULES.filter((m) => m.num).map((m) => (
-            <Link key={m.id} href={m.href} className="flex items-center gap-2 rounded-xl border border-border bg-bg px-3 py-2 text-[13px] font-medium shadow-card transition-colors hover:border-accent/40">
-              <span className="num grid size-6 shrink-0 place-items-center rounded-lg bg-accent-soft text-[12px] font-semibold text-accent-strong">{m.num}</span>
-              <span className="whitespace-nowrap xl:truncate">{m.short}</span>
-            </Link>
-          ))}
-          <Link href="/app/guide" className="flex items-center gap-2 rounded-xl border border-accent/30 bg-accent-soft px-3 py-2 text-[13px] font-medium text-accent-strong"><BookOpen className="size-4" /> Guide</Link>
-        </div>
-      </nav>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {see("offrandes") && <KpiCard label="Argent entré" value={inc.totalProducts} tone="accent" icon={<ArrowDownLeft />} hint={delta(inc.totalProducts, incPrev.totalProducts)} href="/app/offrandes" />}
         {see("depenses") && <KpiCard label="Argent sorti" value={inc.totalCharges} icon={<ArrowUpRight />} hint={delta(inc.totalCharges, incPrev.totalCharges)} href="/app/depenses" />}
@@ -98,11 +87,11 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
         {see("tresorerie") && <KpiCard label="Trésorerie disponible" value={balances.total} icon={<PiggyBank />} hint={`Banque ${formatEuro(balances.bankTotal)}`} href="/app/tresorerie" />}
       </div>
       <div className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-5">
-        {see("depots") || see("tresorerie") && <KpiCard label="En caisse (à déposer)" value={balances.cash} tone={balances.cash > 0 ? "warning" : "default"} icon={<Wallet />} href="/app/depots" />}
-        {see("remboursements") && <KpiCard label="Remboursements en attente" value={pendingReimb.length} kind="count" icon={<RotateCcw />} href="/app/remboursements" />}
+        {(see("depots") || see("tresorerie")) && <KpiCard label="En caisse" value={balances.cash} tone={balances.cash > 0 ? "warning" : "default"} icon={<Wallet />} href="/app/depots" />}
+        {see("remboursements") && <KpiCard label="Remboursements" value={pendingReimb.length} kind="count" icon={<RotateCcw />} href="/app/remboursements" />}
         {see("depenses") && <KpiCard label="Dépenses à valider" value={toApprove.length} kind="count" icon={<CheckCheck />} href="/app/a-valider" />}
-        {see("besoins") && <KpiCard label="Besoins en attente" value={funding.length} kind="count" icon={<Lightbulb />} href="/app/besoins" />}
-        {see("citeroyale") && <KpiCard label="Demandes Cité Royale" value={cr.length} kind="count" icon={<Crown />} href="/app/cite-royale" hint="en cours" />}
+        {see("besoins") && <KpiCard label="Besoins" value={funding.length} kind="count" icon={<Lightbulb />} href="/app/besoins" />}
+        {see("citeroyale") && <KpiCard label="Cité Royale" value={cr.length} kind="count" icon={<Crown />} href="/app/cite-royale" hint="en cours" />}
       </div>
 
       {isAll && (
@@ -160,7 +149,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
         <Card>
           <CardHeader title="Alertes" description={alerts.length ? undefined : "Aucune alerte"} />
           <ul className="space-y-2 px-5 pb-5">
-            {alerts.length === 0 && <li className="text-[14px] text-muted">Tout va bien. Les seuils se règlent dans Administration › Alertes.</li>}
+            {alerts.length === 0 && <li className="text-[14px] text-muted">Aucune alerte</li>}
             {alerts.map((a, i) => (
               <li key={i}><Link href={a.href} className={cn("flex items-start gap-2.5 rounded-xl px-3 py-2.5 text-[13px]", a.tone === "negative" ? "bg-danger-soft text-danger" : "bg-warning-soft text-warning")}>
                 <AlertTriangle className="mt-0.5 size-4 shrink-0" />

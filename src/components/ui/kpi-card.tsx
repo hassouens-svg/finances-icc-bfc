@@ -36,7 +36,7 @@ export function KpiCard({
   const body = (
     <div className={cn("group relative h-full rounded-2xl border border-border bg-bg p-4 shadow-card transition-colors sm:p-5", href && "hover:border-accent/40")}>
       <div className="flex items-center justify-between gap-2">
-        <p className="flex items-center gap-1.5 text-[13px] font-medium text-muted [&_svg]:size-3.5">{icon}{label}</p>
+        <p className="flex min-w-0 items-center gap-1.5 text-[13px] font-medium text-muted [&_svg]:size-3.5 [&_svg]:shrink-0"><span className="contents">{icon}</span><span className="truncate">{label}</span></p>
         {href && <ArrowUpRight className="size-4 text-muted opacity-0 transition-opacity group-hover:opacity-100" />}
       </div>
       <p className={cn("num mt-2 text-[22px] font-semibold tracking-tight sm:text-[26px]", color)}>{kind === "money" ? formatEuro(v) : v.toLocaleString("fr-FR")}</p>

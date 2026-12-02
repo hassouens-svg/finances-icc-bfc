@@ -4,7 +4,8 @@ import { ChevronLeft } from "lucide-react";
 import { MODULES } from "@/lib/guide";
 import { ModuleHelp } from "@/components/module-help";
 
-export function PageHeader({ title, description, actions, back, eyebrow, module, help }: { title: React.ReactNode; description?: React.ReactNode; actions?: React.ReactNode; back?: { href: string; label: string }; eyebrow?: React.ReactNode; module?: number; help?: string }) {
+// `description` est accepté mais n'est plus affiché : interface épurée, l'aide est derrière le bouton « ? ».
+export function PageHeader({ title, description: _description, actions, back, eyebrow, module, help }: { title: React.ReactNode; description?: React.ReactNode; actions?: React.ReactNode; back?: { href: string; label: string }; eyebrow?: React.ReactNode; module?: number; help?: string }) {
   const mod = module ? MODULES.find((m) => m.num === module) : undefined;
   if (mod && !eyebrow) eyebrow = <ModuleTag num={mod.num!} title={mod.title.split(" — ")[0]!} />;
   return (
@@ -17,21 +18,22 @@ export function PageHeader({ title, description, actions, back, eyebrow, module,
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
           {eyebrow && <div className="mb-1.5">{eyebrow}</div>}
-          <h1 className="text-[22px] font-semibold tracking-tight sm:text-[26px]">{title}</h1>
-          {description && <p className="mt-1 text-[14px] text-muted">{description}</p>}
+          <div className="flex items-center gap-2">
+            <h1 className="text-[24px] font-semibold tracking-[-0.02em] sm:text-[28px]">{title}</h1>
+            {help && <ModuleHelp id={help} />}
+          </div>
         </div>
         {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
       </div>
-      {help && <div className="mt-5 -mb-1"><ModuleHelp id={help} /></div>}
     </div>
   );
 }
 
 export function ModuleTag({ num, title }: { num: number; title: string }) {
   return (
-    <span className="inline-flex items-center gap-2 text-[12px] font-medium text-accent">
-      <span className="num grid size-5 place-items-center rounded-md bg-accent text-[11px] font-semibold text-white">{num}</span>
-      Module {num} · {title}
+    <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">
+      <span className="num text-accent">{String(num).padStart(2, "0")}</span>
+      {title}
     </span>
   );
 }

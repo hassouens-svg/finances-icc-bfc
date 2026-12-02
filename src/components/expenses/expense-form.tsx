@@ -52,7 +52,6 @@ export function ExpenseForm({ churches, categories, departments, projects, accou
                 <div className="mt-3 grid gap-3 sm:grid-cols-2">
                   <Field label="Avancée par"><Input name="advancedBy" defaultValue={initial?.advancedBy ?? ""} required /></Field>
                   <Field label="Motif (obligatoire)" className="sm:col-span-2"><Textarea name="regularizationReason" defaultValue={initial?.regularizationReason ?? ""} required /></Field>
-                  <p className="text-[12px] text-muted sm:col-span-2">Elle suit quand même tout le circuit de validation avant d&apos;être marquée payée.</p>
                 </div>
               )}
             </div>
@@ -64,7 +63,6 @@ export function ExpenseForm({ churches, categories, departments, projects, accou
       <aside className="lg:sticky lg:top-24 lg:self-start">
         <Card>
           <CardBody className="space-y-2.5 pt-5">
-            <p className="text-[13px] text-muted">Le circuit de validation est choisi automatiquement selon le montant, la catégorie et l&apos;église.</p>
             <SubmitButton name="submitNow" value="true" size="lg" className="w-full">Soumettre à validation</SubmitButton>
             <SubmitButton name="submitNow" value="false" variant="secondary" className="w-full">Enregistrer en brouillon</SubmitButton>
           </CardBody>

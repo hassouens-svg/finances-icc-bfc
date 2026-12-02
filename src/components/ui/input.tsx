@@ -47,7 +47,7 @@ export function Field({
         {optional && <span className="ml-1 font-normal text-muted">(facultatif)</span>}
       </Label>
       {content}
-      {error ? <p className="text-[13px] text-danger">{error}</p> : hint ? <p className="text-[13px] text-muted">{hint}</p> : null}
+      {error ? <p className="text-[13px] text-danger">{error}</p> : hint && typeof hint !== "string" ? <p className="text-[13px] text-muted">{hint}</p> : null}
     </div>
   );
 }

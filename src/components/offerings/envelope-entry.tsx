@@ -307,7 +307,6 @@ export function EnvelopeEntry({
               </div>
               {method === "cheque" && <Field label="N° du chèque" optional><Input inputMode="numeric" value={chequeRef} onChange={(e) => setChequeRef(e.target.value)} /></Field>}
               <Button type="submit" size="lg" className="w-full">{editing ? <><CheckCircle2 /> Enregistrer la modification</> : <><Plus /> Ajouter l&apos;enveloppe</>}</Button>
-              <p className="hidden text-center text-[12px] text-muted sm:block">Astuce : Nom → Entrée → Montant → Entrée. Le type et le moyen restent sélectionnés pour l&apos;enveloppe suivante.</p>
             </form>
           </CardBody>
         </Card>
@@ -321,7 +320,7 @@ export function EnvelopeEntry({
             </div>
           )}
           {lines.length === 0 ? (
-            <p className="border-t border-border px-5 py-8 text-center text-[14px] text-muted">Aucune enveloppe pour l&apos;instant. Commencez la saisie ci-dessus.</p>
+            <p className="border-t border-border px-5 py-8 text-center text-[14px] text-muted">Aucune enveloppe</p>
           ) : (
             <ol className="divide-y divide-border border-t border-border">
               {shown.map((l) => {
@@ -388,7 +387,6 @@ export function EnvelopeEntry({
             <div className="flex justify-between"><span className="text-muted">Virement / carte / mobile</span><span className="num">{formatEuro(t.other)}</span></div>
             <div className="flex justify-between border-t border-border pt-3 text-[16px] font-semibold"><span>Total</span><span className="num text-accent">{formatEuro(t.entered)}</span></div>
             <Button onClick={validate} disabled={validating || !lines.length} size="lg" className="w-full">{validating ? <Loader2 className="animate-spin" /> : <Lock />} Valider la séance</Button>
-            <p className="text-[12px] text-muted">Vous pouvez fermer cette page à tout moment : la saisie est conservée et reprend où vous en étiez.</p>
           </CardBody>
         </Card>
       </aside>

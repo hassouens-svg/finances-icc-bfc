@@ -18,7 +18,7 @@ export function SettingsForm({ s }: { s: Settings }) {
       </div>
       <div className="rounded-xl border border-border bg-surface p-4">
         <Checkbox name="fiscalReceipts" defaultChecked={s.fiscalReceipts} label="Activer les reçus fiscaux annuels (PDF)" />
-        <p className="mt-1.5 pl-7 text-[13px] text-muted">À activer seulement après validation de la conformité (association cultuelle habilitée, mentions obligatoires).</p>
+        <p className="mt-1.5 pl-7 text-[13px] text-muted">Après validation de la conformité.</p>
       </div>
       <SubmitButton>Enregistrer</SubmitButton>
     </ActionForm>

@@ -21,7 +21,6 @@ test("super admin : crée une église avec logo ; église mère : crée un compt
   const dlg = page.getByRole("dialog");
   await dlg.getByLabel("Nom de l'église").fill(`ICC Test ${stamp}`);
   await dlg.getByLabel("Ville").fill(`Testville ${stamp}`);
-  await expect(dlg.getByText("Nouvelle ville : elle sera créée automatiquement.")).toBeVisible();
   await expect(dlg.getByLabel("Préfixe des références")).toHaveValue("TES");
   await dlg.getByLabel("Préfixe des références").fill(testPrefix());
   await fillChurchAccess(dlg, `resp.admin.${stamp}@example.com`);
@@ -32,7 +31,7 @@ test("super admin : crée une église avec logo ; église mère : crée un compt
   const logoSrc = await page.locator("h1 img").getAttribute("src");
   expect((await page.request.get(logoSrc!)).status()).toBe(200);
   // prochaines étapes en un clic
-  await expect(page.getByText("Prochaines étapes")).toBeVisible();
+  await expect(page.getByText("Mise en place").first()).toBeVisible();
   await page.getByRole("button", { name: "Ajouter les départements courants" }).click();
   await toast(page, /départements ajoutés/);
   await page.getByRole("button", { name: "Lien besoins" }).click();

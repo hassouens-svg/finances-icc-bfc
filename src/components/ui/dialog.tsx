@@ -28,7 +28,7 @@ export function DialogContent({
         <div className="flex items-start justify-between gap-4 border-b border-border px-5 py-4">
           <div>
             <D.Title className="text-[16px] font-semibold tracking-tight">{title}</D.Title>
-            {description ? <D.Description className="mt-0.5 text-[13px] text-muted">{description}</D.Description> : <D.Description className="sr-only">{String(title)}</D.Description>}
+            <D.Description className="sr-only">{description ? (typeof description === "string" ? description : String(title)) : String(title)}</D.Description>
           </div>
           <D.Close className="-mr-1.5 rounded-lg p-1.5 text-muted hover:bg-surface-2 hover:text-fg" aria-label="Fermer">
             <X className="size-4" />
