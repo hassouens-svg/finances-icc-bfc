@@ -16,8 +16,8 @@ export function FlowChart({ data }: { data: { month: string; in: number; out: nu
           <XAxis dataKey="month" tickFormatter={mLabel} {...axis} />
           <YAxis tickFormatter={(v) => `${Math.round(v / 100000)}k`} {...axis} width={40} />
           <Tooltip {...tip} labelFormatter={(l) => mLabel(String(l))} cursor={{ fill: "var(--surface-2)" }} />
-          <Bar dataKey="in" name="Argent entré" fill="#6D28D9" radius={[6, 6, 0, 0]} maxBarSize={22} />
-          <Bar dataKey="out" name="Argent sorti" fill="#C4B5FD" radius={[6, 6, 0, 0]} maxBarSize={22} />
+          <Bar dataKey="in" name="Argent entré" fill="#5B3CC4" radius={[2, 2, 0, 0]} maxBarSize={22} />
+          <Bar dataKey="out" name="Argent sorti" fill="#CBD5E1" radius={[2, 2, 0, 0]} maxBarSize={22} />
         </BarChart>
       </ResponsiveContainer>
     </div>
@@ -29,19 +29,19 @@ export function BalanceChart({ data }: { data: { month: string; total: number }[
     <div className="h-56 w-full">
       <ResponsiveContainer>
         <AreaChart data={data} margin={{ left: -8, right: 4, top: 8 }}>
-          <defs><linearGradient id="bal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#6D28D9" stopOpacity={0.25} /><stop offset="1" stopColor="#6D28D9" stopOpacity={0} /></linearGradient></defs>
+          <defs><linearGradient id="bal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#5B3CC4" stopOpacity={0.25} /><stop offset="1" stopColor="#5B3CC4" stopOpacity={0} /></linearGradient></defs>
           <CartesianGrid vertical={false} stroke="var(--border)" />
           <XAxis dataKey="month" tickFormatter={mLabel} {...axis} />
           <YAxis tickFormatter={(v) => `${Math.round(v / 100000)}k`} {...axis} width={40} />
           <Tooltip {...tip} labelFormatter={(l) => mLabel(String(l))} />
-          <Area dataKey="total" name="Trésorerie" stroke="#6D28D9" strokeWidth={2} fill="url(#bal)" />
+          <Area dataKey="total" name="Trésorerie" stroke="#5B3CC4" strokeWidth={2} fill="url(#bal)" />
         </AreaChart>
       </ResponsiveContainer>
     </div>
   );
 }
 
-const PALETTE = ["#6D28D9", "#8B5CF6", "#A78BFA", "#C4B5FD", "#4C1D95", "#DDD6FE", "#7C3AED", "#EDE9FE", "#5B21B6", "#9CA3AF"];
+const PALETTE = ["#5B3CC4", "#334155", "#8B7BDB", "#64748B", "#B9AEEB", "#94A3B8", "#3F2A8C", "#CBD5E1", "#DCD6F5", "#E2E8F0"];
 
 export function Donut({ data, empty = "Aucune donnée" }: { data: { label: string; cents: number }[]; empty?: string }) {
   const total = data.reduce((a, d) => a + d.cents, 0);

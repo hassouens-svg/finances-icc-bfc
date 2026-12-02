@@ -18,7 +18,7 @@ export function DialogContent({
       <D.Content
         className={cn(
           "fixed z-50 flex max-h-[92dvh] w-full flex-col bg-bg shadow-pop outline-none",
-          "inset-x-0 bottom-0 rounded-t-3xl sm:inset-auto sm:left-1/2 sm:top-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-2xl",
+          "inset-x-0 bottom-0 rounded-t-xl sm:inset-auto sm:left-1/2 sm:top-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-xl",
           wide ? "sm:max-w-3xl" : "sm:max-w-lg",
           "data-[state=open]:animate-[fade-up_.25s_cubic-bezier(.2,.7,.2,1)]",
           className,

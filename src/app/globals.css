@@ -4,22 +4,22 @@
 
 :root {
   --bg: #ffffff;
-  --surface: #f8f8fa;
-  --surface-2: #f1f1f4;
-  --fg: #0c0c12;
-  --muted: #71717d;
-  --border: #ececf0;
-  --accent: #6d28d9;
-  --accent-soft: #f3eeff;
-  --accent-strong: #4c1d95;
-  --success: #16a34a;
-  --success-soft: #ecfdf3;
-  --warning: #d97706;
-  --warning-soft: #fff7ea;
-  --danger: #dc2626;
-  --danger-soft: #fef1f1;
+  --surface: #f7f8fa;
+  --surface-2: #eff1f4;
+  --fg: #111827;
+  --muted: #6b7280;
+  --border: #e5e7eb;
+  --accent: #5b3cc4;
+  --accent-soft: #f1eefb;
+  --accent-strong: #3f2a8c;
+  --success: #15803d;
+  --success-soft: #effaf3;
+  --warning: #b45309;
+  --warning-soft: #fdf6ec;
+  --danger: #b91c1c;
+  --danger-soft: #fdf2f2;
   --ring: rgba(109, 40, 217, 0.35);
-  --shadow-card: 0 1px 2px rgba(16, 16, 24, 0.04), 0 4px 12px -6px rgba(16, 16, 24, 0.06);
+  --shadow-card: 0 1px 2px rgba(17, 24, 39, 0.04);
   --shadow-pop: 0 12px 32px -8px rgba(10, 10, 10, 0.18), 0 2px 6px rgba(10, 10, 10, 0.06);
 }
 
@@ -59,8 +59,11 @@
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
   --shadow-card: var(--shadow-card);
   --shadow-pop: var(--shadow-pop);
-  --radius-xl: 14px;
-  --radius-2xl: 18px;
+  --radius-md: 5px;
+  --radius-lg: 6px;
+  --radius-xl: 8px;
+  --radius-2xl: 10px;
+  --radius-3xl: 12px;
 }
 
 @layer base {

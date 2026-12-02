@@ -29,7 +29,7 @@ export default async function GuidePage() {
       <PageHeader title="Guide d'utilisation" actions={<a href="/guide/circuit.png" download="ICC-BFC-Finances-circuit.png" className="inline-flex h-10 items-center rounded-xl border border-border bg-bg px-4 text-[14px] font-medium shadow-card hover:bg-surface">Télécharger le schéma</a>} />
       <a href="/guide/circuit.png" target="_blank" rel="noreferrer" className="mb-6 block overflow-hidden rounded-2xl border border-border bg-bg shadow-card">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/guide/circuit.png" alt="Le circuit : qui voit quoi, mise en place d'une église, chemin de l'argent" className="w-full" />
+        <img src="/guide/circuit.png" alt="Qui fait quoi, de l'église mère aux églises filles" className="w-full" />
       </a>
       <nav className="mb-6 flex flex-wrap gap-2" aria-label="Sommaire du guide">
         <a href="#demarrer" className="rounded-full border border-border bg-bg px-3 py-1.5 text-[13px] font-medium hover:border-accent/40">Premiers pas</a>
