@@ -38,7 +38,7 @@ export default async function ExpensePage({ params }: { params: Promise<{ id: st
     <>
       <PageHeader back={{ href: "/app/depenses", label: "Dépenses" }}
         eyebrow={<div className="flex flex-wrap gap-2"><StatusBadge entity="expense" status={e.status} suffix={e.status === "in_approval" ? `· étape ${e.currentStep}/${e.totalSteps}` : undefined} />{e.isRegularization && <Badge tone="waiting" dot={false}>Régularisation</Badge>}</div>}
-        title={e.title} description={`${e.reference} · ${churchName(ctx, e.churchId)}`}
+        title={e.title} meta={`${e.reference} · ${churchName(ctx, e.churchId)}`}
         actions={manage ? (
           <>
             {["draft", "rejected"].includes(e.status) && <ActionButton action={submitExpenseAction} payload={{ id }}><Send /> Soumettre à validation</ActionButton>}
@@ -54,7 +54,7 @@ export default async function ExpensePage({ params }: { params: Promise<{ id: st
       </div>
       {role && (
         <Card className={cn("mb-5", mayApprove && "border-accent/40 ring-4 ring-accent-soft")}>
-          <CardHeader title={mayApprove ? "Votre validation est attendue" : "En attente de validation"} description={`Étape ${e.currentStep}/${e.totalSteps} : ${ROLE_LABELS[role]}`} />
+          <CardHeader title={mayApprove ? "Votre validation est attendue" : "En attente de validation"} meta={`Étape ${e.currentStep}/${e.totalSteps} : ${ROLE_LABELS[role]}`} />
           {mayApprove && <CardBody><ApprovalButtons id={id} /></CardBody>}
         </Card>
       )}
@@ -62,7 +62,7 @@ export default async function ExpensePage({ params }: { params: Promise<{ id: st
       <div className="grid gap-5 lg:grid-cols-[1.4fr_1fr]">
         <div className="space-y-5">
           <Card>
-            <CardHeader title="Circuit de validation" description={e.totalSteps ? undefined : "Pas encore soumise."} />
+            <CardHeader title="Circuit de validation" meta={e.totalSteps ? undefined : "Pas encore soumise."} />
             {e.stepRoles.length > 0 && (
               <ol className="space-y-0 border-t border-border">
                 {e.stepRoles.map((r, i) => {

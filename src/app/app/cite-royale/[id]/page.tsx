@@ -34,7 +34,7 @@ export default async function CrDetail({ params }: { params: Promise<{ id: strin
     <>
       <PageHeader back={{ href: "/app/cite-royale", label: "Demandes Cité Royale" }}
         eyebrow={<div className="flex flex-wrap gap-2"><StatusBadge entity="cr_request" status={c.status} /><PriorityBadge priority={c.priority} />{c.viaMother && <Badge tone="neutral" dot={false}>Via l&apos;église mère</Badge>}</div>}
-        title={c.title} description={`${c.reference} · ${churchName(ctx, c.churchId)}`}
+        title={c.title} meta={`${c.reference} · ${churchName(ctx, c.churchId)}`}
         actions={
           <>
             {manage && c.status === "draft" && <ActionButton action={submitCrAction} payload={{ id }}><Send /> Lancer la demande</ActionButton>}

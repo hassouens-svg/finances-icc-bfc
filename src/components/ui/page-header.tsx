@@ -5,7 +5,7 @@ import { MODULES } from "@/lib/guide";
 import { ModuleHelp } from "@/components/module-help";
 
 // `description` est accepté mais n'est plus affiché : interface épurée, l'aide est derrière le bouton « ? ».
-export function PageHeader({ title, description: _description, actions, back, eyebrow, module, help }: { title: React.ReactNode; description?: React.ReactNode; actions?: React.ReactNode; back?: { href: string; label: string }; eyebrow?: React.ReactNode; module?: number; help?: string }) {
+export function PageHeader({ title, description: _description, meta, actions, back, eyebrow, module, help }: { title: React.ReactNode; description?: React.ReactNode; meta?: React.ReactNode; actions?: React.ReactNode; back?: { href: string; label: string }; eyebrow?: React.ReactNode; module?: number; help?: string }) {
   const mod = module ? MODULES.find((m) => m.num === module) : undefined;
   if (mod && !eyebrow) eyebrow = <ModuleTag num={mod.num!} title={mod.title.split(" — ")[0]!} />;
   return (
@@ -22,6 +22,7 @@ export function PageHeader({ title, description: _description, actions, back, ey
             <h1 className="text-[24px] font-semibold tracking-[-0.02em] sm:text-[28px]">{title}</h1>
             {help && <ModuleHelp id={help} />}
           </div>
+          {meta && <p className="mt-1 text-[14px] text-muted">{meta}</p>}
         </div>
         {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
       </div>

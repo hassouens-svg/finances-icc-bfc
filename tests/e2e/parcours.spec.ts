@@ -106,8 +106,8 @@ test("un dépôt diminue la caisse et augmente la banque", async ({ page }) => {
   await login(page, "tresorier.auxerre@example.com");
   await page.goto("/app/tresorerie");
   await page.waitForTimeout(1500); // fin de l'animation des compteurs
-  const cashBefore = euros(await page.getByText("En caisse").first().locator("xpath=../..").locator("p.num").first().innerText());
-  const bankBefore = euros(await page.getByText("À la banque").first().locator("xpath=../..").locator("p.num").first().innerText());
+  const cashBefore = euros(await page.getByText("En caisse", { exact: true }).first().locator("xpath=ancestor::*[.//p[contains(@class,'num')]][1]").locator("p.num").first().innerText());
+  const bankBefore = euros(await page.getByText("À la banque", { exact: true }).first().locator("xpath=ancestor::*[.//p[contains(@class,'num')]][1]").locator("p.num").first().innerText());
   await page.goto("/app/depots/nouveau");
   await page.getByRole("button", { name: "Montant libre" }).click();
   await page.locator("input[name=freeCash]").fill("10");
@@ -122,8 +122,8 @@ test("un dépôt diminue la caisse et augmente la banque", async ({ page }) => {
     await page.goto("/app/tresorerie");
     await page.waitForTimeout(1500);
     return {
-      cash: euros(await page.getByText("En caisse").first().locator("xpath=../..").locator("p.num").first().innerText()),
-      bank: euros(await page.getByText("À la banque").first().locator("xpath=../..").locator("p.num").first().innerText()),
+      cash: euros(await page.getByText("En caisse", { exact: true }).first().locator("xpath=ancestor::*[.//p[contains(@class,'num')]][1]").locator("p.num").first().innerText()),
+      bank: euros(await page.getByText("À la banque", { exact: true }).first().locator("xpath=ancestor::*[.//p[contains(@class,'num')]][1]").locator("p.num").first().innerText()),
     };
   };
   await expect.poll(read, { timeout: 60_000, intervals: [2000] }).toEqual({ cash: cashBefore - total, bank: bankBefore + total });

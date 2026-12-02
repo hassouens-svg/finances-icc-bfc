@@ -27,7 +27,7 @@ export default async function DonorPage({ params }: { params: Promise<{ id: stri
   const columns: Col[] = [{ key: "date", label: "Date", type: "date", mobileSecondary: true }, { key: "type", label: "Type", mobilePrimary: true }, { key: "method", label: "Moyen", type: "muted", mobileSecondary: true }, { key: "amount", label: "Montant", type: "money" }];
   return (
     <>
-      <PageHeader back={{ href: "/app/donateurs", label: "Donateurs" }} title={d.fullName} description={churchName(ctx, d.churchId)}
+      <PageHeader back={{ href: "/app/donateurs", label: "Donateurs" }} title={d.fullName} meta={churchName(ctx, d.churchId)}
         actions={manage && !d.anonymizedAt ? (
           <>
             <DonorDialog churchId={d.churchId} donor={{ id: d.$id, fullName: d.fullName, email: d.email, phone: d.phone, address: d.address }} />

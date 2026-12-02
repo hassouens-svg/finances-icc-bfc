@@ -41,7 +41,7 @@ export default async function ReconciliationPage({ searchParams }: { searchParam
       <ChurchPicker churches={allowed.map((c) => ({ id: c.$id, name: c.name }))} current={church.$id} basePath="/app/rapprochement" />
       <div className="grid gap-5 lg:grid-cols-[1fr_320px]">
         <Card>
-          <CardHeader title={`${account.label} — ${lines.length} ligne(s)`} description={lines.length ? `${matched} pointée(s), ${lines.length - matched} à pointer` : "Aucun relevé importé"} />
+          <CardHeader title={`${account.label} — ${lines.length} ligne(s)`} meta={lines.length ? `${matched} pointée(s), ${lines.length - matched} à pointer` : "Aucun relevé importé"} />
           {lines.length === 0 ? <CardBody><p className="text-[14px] text-muted">Importez un relevé pour commencer.</p></CardBody> : (
             <ul className="divide-y divide-border border-t border-border">
               {lines.map((l) => {

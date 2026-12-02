@@ -31,7 +31,7 @@ export default async function DepositPage({ params }: { params: Promise<{ id: st
   return (
     <>
       <PageHeader back={{ href: "/app/depots", label: "Dépôts bancaires" }} eyebrow={<StatusBadge entity="deposit" status={d.status} />}
-        title={`Dépôt de ${formatEuro(d.cashCents + d.chequeCents)}`} description={`${d.reference} · ${churchName(ctx, d.churchId)} · ${formatDate(d.date)}`}
+        title={`Dépôt de ${formatEuro(d.cashCents + d.chequeCents)}`} meta={`${d.reference} · ${churchName(ctx, d.churchId)} · ${formatDate(d.date)}`}
         actions={manage ? (
           <>
             {d.status === "prepared" && <TransitionButton entityType="deposit" entityId={id} to="deposited" label="Marquer déposé à la banque" />}

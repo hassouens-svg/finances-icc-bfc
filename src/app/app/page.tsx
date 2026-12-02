@@ -96,7 +96,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
 
       {isAll && (
         <Card className="mt-5">
-          <CardHeader title="Comparatif des églises" description={period.label} action={<Button asChild variant="secondary" size="sm"><a href={`/api/export?report=regional&format=pdf&p=${period.key}`}>Rapport consolidé PDF</a></Button>} />
+          <CardHeader title="Comparatif des églises" meta={period.label} action={<Button asChild variant="secondary" size="sm"><a href={`/api/export?report=regional&format=pdf&p=${period.key}`}>Rapport consolidé PDF</a></Button>} />
           <div className="overflow-x-auto border-t border-border">
             <table className="w-full min-w-[640px] text-[14px]">
               <thead><tr className="bg-surface text-[12px] text-muted">{["Église", "Entrées", "Sorties", "Résultat", "En caisse", "Trésorerie", "Alertes"].map((h, i) => <th key={h} className={cn("h-10 px-4 font-medium", i === 0 ? "text-left" : "text-right")}>{h}</th>)}</tr></thead>
@@ -127,7 +127,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
           <CardBody><FlowChart data={flows} /></CardBody>
         </Card>
         <Card>
-          <CardHeader title="À faire maintenant" description={todo.length ? `${todo.length} action(s) vous attendent` : undefined} />
+          <CardHeader title={<span className="flex items-center gap-2">À faire{todo.length > 0 && <span className="num rounded-full bg-accent px-2 text-[12px] font-semibold leading-5 text-white">{todo.length}</span>}</span>} />
           {todo.length === 0 ? <CardBody><p className="text-[14px] text-muted">Tout est à jour. 🙌</p></CardBody> : (
             <ul className="divide-y divide-border border-t border-border">
               {todo.slice(0, 8).map((t, i) => (
@@ -144,10 +144,10 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
       </div>
 
       <div className="mt-5 grid gap-5 lg:grid-cols-3">
-        {see("depenses") && <Card><CardHeader title="Dépenses par catégorie" description={period.label} /><CardBody><Donut data={inc.charges} empty="Aucune dépense payée sur la période" /></CardBody></Card>}
-        {see("offrandes") && <Card><CardHeader title="Dons par type" description={period.label} /><CardBody><Donut data={inc.products} empty="Aucun don sur la période" /></CardBody></Card>}
+        {see("depenses") && <Card><CardHeader title="Dépenses par catégorie" meta={period.label} /><CardBody><Donut data={inc.charges} empty="Aucune dépense payée sur la période" /></CardBody></Card>}
+        {see("offrandes") && <Card><CardHeader title="Dons par type" meta={period.label} /><CardBody><Donut data={inc.products} empty="Aucun don sur la période" /></CardBody></Card>}
         <Card>
-          <CardHeader title="Alertes" description={alerts.length ? undefined : "Aucune alerte"} />
+          <CardHeader title="Alertes" meta={alerts.length ? undefined : "Aucune alerte"} />
           <ul className="space-y-2 px-5 pb-5">
             {alerts.length === 0 && <li className="text-[14px] text-muted">Aucune alerte</li>}
             {alerts.map((a, i) => (

@@ -15,7 +15,7 @@ export default async function EditExpense({ params }: { params: Promise<{ id: st
   const data = await expenseFormData(ctx, e.churchId);
   return (
     <>
-      <PageHeader back={{ href: `/app/depenses/${id}`, label: e.reference }} title="Modifier la dépense" description={e.status !== "draft" ? "Toute modification relance le circuit de validation depuis le début." : undefined} />
+      <PageHeader back={{ href: `/app/depenses/${id}`, label: e.reference }} title="Modifier la dépense" meta={e.status !== "draft" ? <span className="text-warning">La validation recommencera depuis le début</span> : undefined} />
       <ExpenseForm {...data} initial={{ ...e, id: e.$id, $permissions: undefined } as never} />
     </>
   );

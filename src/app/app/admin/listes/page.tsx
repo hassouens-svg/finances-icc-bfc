@@ -41,7 +41,7 @@ export default async function ListsPage({ searchParams }: { searchParams: Promis
           const inherited = regionItems.filter((i) => i.kind === kind);
           return (
             <Card key={kind}>
-              <CardHeader title={k.title} description={scope === REGION ? "Par défaut pour toutes les églises" : `${inherited.length} élément(s) hérité(s) de la région`} action={canEdit ? <ListItemDialog churchId={scope} kind={kind} /> : undefined} />
+              <CardHeader title={k.title} meta={scope === REGION ? undefined : `${inherited.length} hérité(s) de la région`} action={canEdit ? <ListItemDialog churchId={scope} kind={kind} /> : undefined} />
               <ul className="divide-y divide-border border-t border-border">
                 {rows.length === 0 && <li className="px-5 py-4 text-[13px] text-muted">Aucun élément.</li>}
                 {rows.map((i) => (

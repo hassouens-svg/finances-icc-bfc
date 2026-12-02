@@ -28,7 +28,7 @@ export default async function DepartmentsPage({ searchParams }: { searchParams: 
   const spent = (id: string) => expenses.filter((e) => e.departmentId === id).reduce((a, e) => a + e.amountCents, 0);
   return (
     <>
-      <PageHeader back={{ href: "/app/admin", label: "Administration" }} title="Départements" description={`${church.name} · budgets ${year}`} actions={<DepartmentDialog churchId={church.$id} />} />
+      <PageHeader back={{ href: "/app/admin", label: "Administration" }} title="Départements" meta={`${church.name} · budgets ${year}`} actions={<DepartmentDialog churchId={church.$id} />} />
       <ChurchPicker churches={allowed.map((c) => ({ id: c.$id, name: c.name }))} current={church.$id} basePath="/app/admin/departements" />
       {deps.length === 0 ? (
         <EmptyState icon={<Network />} title="Aucun département" description="Ajoutez la louange, l'accueil, la jeunesse, les enfants, les médias…" action={<DepartmentDialog churchId={church.$id} />} />

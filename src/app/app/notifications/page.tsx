@@ -20,7 +20,7 @@ export default async function NotificationsPage() {
   const unread = items.filter((i) => !i.readAt).length;
   return (
     <>
-      <PageHeader title="Notifications" description={unread ? `${unread} non lue(s)` : "Tout est lu"} actions={unread ? <ActionButton variant="secondary" action={markNotificationsReadAction}>Tout marquer comme lu</ActionButton> : undefined} />
+      <PageHeader title="Notifications" meta={unread ? `${unread} non lue(s)` : "Tout est lu"} actions={unread ? <ActionButton variant="secondary" action={markNotificationsReadAction}>Tout marquer comme lu</ActionButton> : undefined} />
       {items.length === 0 ? <EmptyState icon={<Bell />} title="Aucune notification" description="Vous serez prévenu ici des validations à faire, nouvelles demandes et rappels." /> : (
         <Card className="divide-y divide-border">
           {items.map((n) => (

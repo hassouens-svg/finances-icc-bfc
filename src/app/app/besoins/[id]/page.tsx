@@ -29,7 +29,7 @@ export default async function FundingDetail({ params }: { params: Promise<{ id: 
     <>
       <PageHeader back={{ href: "/app/besoins", label: "Besoins des départements" }}
         eyebrow={<div className="flex gap-2"><StatusBadge entity="funding_request" status={f.status} /><PriorityBadge priority={f.priority} /></div>}
-        title={f.title} description={`${f.reference} · ${churchName(ctx, f.churchId)} · ${lk.departments.find((d) => d.$id === f.departmentId)?.name ?? "Sans département"}`}
+        title={f.title} meta={`${f.reference} · ${churchName(ctx, f.churchId)} · ${lk.departments.find((d) => d.$id === f.departmentId)?.name ?? "Sans département"}`}
         actions={manage ? (
           <>
             {f.status === "reviewing" && <ApproveFundingDialog id={id} estimated={f.estimatedCents} />}

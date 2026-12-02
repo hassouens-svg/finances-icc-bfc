@@ -23,7 +23,7 @@ export default async function TeamPage({ searchParams }: { searchParams: Promise
   const [setup, ...setups] = await churchSetup([church, ...daughters]);
   return (
     <>
-      <PageHeader title="Mon équipe" description={`${church.name} — créez les comptes de votre équipe et choisissez ce que chacun peut voir ou faire.`} />
+      <PageHeader title="Mon équipe" meta={church.name} />
       <ChurchPicker churches={allowed.map((c) => ({ id: c.$id, name: c.name }))} current={church.$id} basePath="/app/equipe" />
       <div className="space-y-5">
         {canManage(ctx, church.$id, "parametres") && setup!.done < setup!.total && <ChurchSteps s={setup!} canInvite />}

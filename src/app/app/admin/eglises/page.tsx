@@ -31,7 +31,7 @@ export default async function ChurchesPage() {
           {ctx.cities.map((city) => {
             const churches = ctx.allChurches.filter((c) => c.cityId === city.$id);
             return (
-              <Section key={city.$id} title={city.name} description={city.region ?? undefined} action={<CityDialog city={{ id: city.$id, name: city.name, region: city.region }} />}>
+              <Section key={city.$id} title={city.name} meta={city.region ?? undefined} action={<CityDialog city={{ id: city.$id, name: city.name, region: city.region }} />}>
                 {churches.length === 0 ? (
                   <p className="rounded-2xl border border-dashed border-border px-4 py-5 text-[14px] text-muted">Aucune église dans cette ville.</p>
                 ) : (

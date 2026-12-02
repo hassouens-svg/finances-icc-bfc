@@ -226,7 +226,7 @@ export function EnvelopeEntry({
       <div className="space-y-5">
         {/* 1. Le culte */}
         <Card>
-          <CardHeader title="1. Le culte" description={`${session.churchName} · ${session.reference}`} action={status} />
+          <CardHeader title="1. Le culte" meta={`${session.churchName} · ${session.reference}`} action={status} />
           <CardBody className="grid gap-4 sm:grid-cols-2">
             <Field label="Date"><Input type="date" value={date} onChange={(e) => { setDate(e.target.value); if (e.target.value) saveMeta({ date: e.target.value }); }} /></Field>
             <Field label="Culte / événement">
@@ -313,7 +313,7 @@ export function EnvelopeEntry({
 
         {/* Liste des enveloppes */}
         <Card>
-          <CardHeader title={`Enveloppes saisies (${lines.length})`} description={`${nominativeCount} nominative(s) · ${lines.length - nominativeCount} anonyme(s)`} />
+          <CardHeader title={`Enveloppes saisies (${lines.length})`} meta={`${nominativeCount} nominative(s) · ${lines.length - nominativeCount} anonyme(s)`} />
           {lines.length > 8 && (
             <div className="px-5 pb-3">
               <div className="relative"><Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" /><Input value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="Retrouver une enveloppe (nom, montant)…" className="h-10 pl-9 text-[14px]" /></div>

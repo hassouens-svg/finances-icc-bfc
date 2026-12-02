@@ -34,7 +34,7 @@ export default async function ReimbursementPage({ params }: { params: Promise<{ 
   return (
     <>
       <PageHeader back={{ href: "/app/remboursements", label: "Remboursements" }} eyebrow={<StatusBadge entity="reimbursement" status={r.status} />}
-        title={`${r.requesterName} — ${formatEuro(r.amountCents)}`} description={`${r.reference} · ${churchName(ctx, r.churchId)}`}
+        title={`${r.requesterName} — ${formatEuro(r.amountCents)}`} meta={`${r.reference} · ${churchName(ctx, r.churchId)}`}
         actions={manage ? (
           <>
             {transitions.map((t) => <TransitionButton key={t.to} entityType="reimbursement" entityId={id} {...t} />)}

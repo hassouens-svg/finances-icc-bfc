@@ -22,7 +22,7 @@ export default async function AccountsPage({ searchParams }: { searchParams: Pro
   const accounts = await adminList<BankAccount>("bank_accounts", [Query.equal("churchId", church.$id), Query.orderAsc("label")]);
   return (
     <>
-      <PageHeader back={{ href: "/app/admin", label: "Administration" }} title="Comptes bancaires" description={church.name} actions={<BankAccountDialog churchId={church.$id} />} />
+      <PageHeader back={{ href: "/app/admin", label: "Administration" }} title="Comptes bancaires" meta={church.name} actions={<BankAccountDialog churchId={church.$id} />} />
       <ChurchPicker churches={allowed.map((c) => ({ id: c.$id, name: c.name }))} current={church.$id} basePath="/app/admin/comptes" />
       {accounts.length === 0 ? (
         <EmptyState icon={<Landmark />} title="Aucun compte bancaire" description="Ajoutez le compte sur lequel sont faits les dépôts et les virements." action={<BankAccountDialog churchId={church.$id} />} />

@@ -29,7 +29,7 @@ export default async function ChargesPage({ searchParams }: { searchParams: Prom
   const cats = forChurch(lk.categories, church.$id).map((c) => ({ id: c.$id, name: c.name }));
   return (
     <>
-      <PageHeader module={5} help="charges" title="Charges fixes" description={`${church.name} — loyer, énergie, assurance… et si les entrées suffisent pour les payer.`}
+      <PageHeader module={5} help="charges" title="Charges fixes" meta={church.name}
         actions={manage ? <ChargeDialog churchId={church.$id} categories={cats} nextOrder={o.charges.length} /> : undefined} />
       <ChurchPicker churches={allowed.map((c) => ({ id: c.$id, name: c.name }))} current={church.$id} basePath="/app/charges" />
       {o.charges.length === 0 ? (

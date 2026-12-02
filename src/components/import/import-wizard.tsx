@@ -145,7 +145,7 @@ export function ImportWizard({ kind, churches, donationTypes, categories }: { ki
   return (
     <div className="space-y-5">
       <Card>
-        <CardHeader title={`2. Vérifier — « ${fileName} »`} description={`${sheet.total} ligne(s) lue(s) dans la feuille « ${sheet.name} » (en-têtes ligne ${sheet.headerRow}).`}
+        <CardHeader title={`2. Vérifier — « ${fileName} »`} meta={`${sheet.total} ligne(s) · ${sheet.name}`}
           action={<Button variant="ghost" size="sm" onClick={() => setSheets(null)}><ArrowLeft /> Autre fichier</Button>} />
         <CardBody className="space-y-4">
           {sheets!.length > 1 && (
@@ -211,7 +211,7 @@ export function ImportWizard({ kind, churches, donationTypes, categories }: { ki
       </Card>
 
       <Card>
-        <CardHeader title="Aperçu" description={ready ? `${rows.length} ${kind === "offerings" ? "dons" : "dépenses"} · ${formatEuro(total)}${dates.length ? ` · du ${formatDate(dates[0]!)} au ${formatDate(dates[dates.length - 1]!)}` : ""}${kind === "offerings" ? ` · ${newDonors} donateur(s) nommé(s)` : ""}` : "Indiquez au moins la date et le montant."} />
+        <CardHeader title={<span className="flex flex-wrap items-baseline gap-x-2">Aperçu{ready && <span className="num text-[13px] font-medium text-muted">{`${rows.length} ${kind === "offerings" ? "dons" : "dépenses"} · ${formatEuro(total)}${dates.length ? ` · du ${formatDate(dates[0]!)} au ${formatDate(dates[dates.length - 1]!)}` : ""}${kind === "offerings" ? ` · ${newDonors} donateur(s) nommé(s)` : ""}`}</span>}</span>} />
         {ready && (
           <div className="overflow-x-auto border-t border-border">
             <table className="w-full min-w-[560px] text-[13px]">

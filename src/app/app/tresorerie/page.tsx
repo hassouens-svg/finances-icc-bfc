@@ -57,7 +57,7 @@ export default async function TreasuryPage() {
         <div className="space-y-5">
           <Card><CardHeader title="Trésorerie sur 12 mois" /><CardBody><BalanceChart data={curve} /></CardBody></Card>
           <Card>
-            <CardHeader title="Flux mensuels" description={`Ce mois : +${formatEuro(thisMonth.in)} / −${formatEuro(thisMonth.out)}`} />
+            <CardHeader title="Flux mensuels" meta={`Ce mois : +${formatEuro(thisMonth.in)} / −${formatEuro(thisMonth.out)}`} />
             <CardBody><FlowChart data={flows} /></CardBody>
           </Card>
         </div>
@@ -88,7 +88,7 @@ export default async function TreasuryPage() {
           </Card>
           {church && (
             <Card>
-              <CardHeader title="Clôture mensuelle" description={`${church.name} — un mois clôturé ne peut plus être modifié (sauf admin, tracé).`} />
+              <CardHeader title="Clôture mensuelle" meta={church.name} />
               <ul className="divide-y divide-border border-t border-border">
                 {closeMonths.map((m) => {
                   const lock = locks.find((l) => l.churchId === church.$id && l.month === m);

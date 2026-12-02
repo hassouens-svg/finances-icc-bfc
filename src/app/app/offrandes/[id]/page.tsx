@@ -35,7 +35,7 @@ export default async function SessionPage({ params }: { params: Promise<{ id: st
         back={{ href: "/app/offrandes", label: "Dons & offrandes" }}
         eyebrow={<div className="flex gap-2"><StatusBadge entity="offering_session" status={s.status} />{s.status === "validated" && <Badge tone="neutral" dot={false}><Lock className="size-3" /> Verrouillée</Badge>}</div>}
         title={`${s.serviceName ?? "Culte"} du ${formatDate(s.date)}`}
-        description={`${s.reference} · ${churchName(ctx, s.churchId)}`}
+        meta={`${s.reference} · ${churchName(ctx, s.churchId)}`}
         actions={
           <>
             {s.status === "draft" && manage && <Button asChild variant="secondary"><Link href={`/app/offrandes/${id}/saisie`}><Pencil /> Continuer la saisie</Link></Button>}

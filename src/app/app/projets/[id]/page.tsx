@@ -29,7 +29,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
   return (
     <>
       <PageHeader back={{ href: "/app/projets", label: "Projets & événements" }} eyebrow={<StatusBadge entity="project" status={p.status} />} title={p.name}
-        description={`${churchName(ctx, p.churchId)}${p.startDate ? ` · ${formatDate(p.startDate)} → ${formatDate(p.endDate)}` : ""}${p.ownerName ? ` · ${p.ownerName}` : ""}`}
+        meta={`${churchName(ctx, p.churchId)}${p.startDate ? ` · ${formatDate(p.startDate)} → ${formatDate(p.endDate)}` : ""}${p.ownerName ? ` · ${p.ownerName}` : ""}`}
         actions={manage ? <><ProjectDialog churchId={p.churchId} project={{ id: p.$id, name: p.name, description: p.description, budgetCents: p.budgetCents, startDate: p.startDate, endDate: p.endDate, ownerName: p.ownerName, status: p.status, milestones: ms }} /><Button asChild><Link href={`/app/depenses/nouvelle?project=${p.$id}`}><Plus /> Dépense</Link></Button></> : undefined} />
       <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <KpiCard label="Budget prévu" value={p.budgetCents} />
