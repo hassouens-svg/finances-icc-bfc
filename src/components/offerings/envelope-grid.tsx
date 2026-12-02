@@ -43,8 +43,12 @@ function toInput(d: Draft, donors: Opt[]): EntryInput | string {
 function DonorCell({ value, onChange, donors, onCommit, cellRef, onNav }: {
   value: string; onChange: (v: string) => void; donors: Opt[]; onCommit: () => void; cellRef: (el: HTMLInputElement | null) => void; onNav: (dir: "up" | "down") => void;
 }) {
-  const [open, setOpen] = React.useState(false);
+  const [open, setOpenState] = React.useState(false);
   const [hi, setHi] = React.useState(0);
+  // La fermeture différée (après la perte du focus) est annulée si on revient dans la case :
+  // sinon elle pouvait refermer la liste juste avant « Entrée » et le nom tapé partiellement était gardé.
+  const closeTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+  const setOpen = (v: boolean) => { if (closeTimer.current) { clearTimeout(closeTimer.current); closeTimer.current = null; } setOpenState(v); };
   const list = open ? suggest(donors, value) : [];
   const exact = list.some((d) => norm(d.name) === norm(value));
   const choose = (name: string) => { onChange(name); setOpen(false); };
@@ -55,7 +59,7 @@ function DonorCell({ value, onChange, donors, onCommit, cellRef, onNav }: {
         value={value}
         onChange={(e) => { onChange(e.target.value); setOpen(true); setHi(0); }}
         onFocus={() => setOpen(true)}
-        onBlur={() => setTimeout(() => setOpen(false), 120)}
+        onBlur={() => { if (closeTimer.current) clearTimeout(closeTimer.current); closeTimer.current = setTimeout(() => { closeTimer.current = null; setOpenState(false); }, 120); }}
         onKeyDown={(e) => {
           if (list.length && !exact && (e.key === "ArrowDown" || e.key === "ArrowUp")) {
             e.preventDefault();
@@ -115,18 +119,25 @@ export function EnvelopeGrid({
   }, [donors, lines]);
   const last = rows[rows.length - 1];
   const blank = React.useCallback((): Draft => ({ donor: "", typeId: last?.donationTypeId ?? donationTypes.find((t) => /d[iî]me/i.test(t.name))?.id ?? donationTypes[0]?.id ?? "", method: last?.method ?? "cash", amount: "", cheque: "" }), [last, donationTypes]);
-  const [drafts, setDrafts] = React.useState<Record<string, Draft>>({});
-  const [newRow, setNewRow] = React.useState<Draft>(blank);
+  // Valeurs en cours tenues aussi dans des refs, mises à jour immédiatement : un nom choisi puis « Entrée »
+  // est enregistré tel quel, même si React n'a pas encore rafraîchi l'écran.
+  const [drafts, setDraftsState] = React.useState<Record<string, Draft>>({});
+  const draftsRef = React.useRef(drafts);
+  const setDrafts = (fn: (d: Record<string, Draft>) => Record<string, Draft>) => { draftsRef.current = fn(draftsRef.current); setDraftsState(draftsRef.current); };
+  const [newRow, setNewRowState] = React.useState<Draft>(blank);
+  const newRowRef = React.useRef(newRow);
+  const setNewRow = (r: Draft) => { newRowRef.current = r; setNewRowState(r); };
+  const patchNew = (p: Partial<Draft>) => setNewRow({ ...newRowRef.current, ...p });
   const [err, setErr] = React.useState<string | null>(null);
   const cells = React.useRef<Record<string, HTMLElement | null>>({});
   const focus = (rowKey: string, col: Col) => setTimeout(() => { const el = cells.current[`${rowKey}:${col}`]; el?.focus(); if (el instanceof HTMLInputElement) el.select(); }, 0);
 
   const draftOf = (l: GridLine) => drafts[l.key] ?? toDraft(l);
-  const setDraft = (l: GridLine, patch: Partial<Draft>) => setDrafts((d) => ({ ...d, [l.key]: { ...draftOf(l), ...patch } }));
+  const setDraft = (l: GridLine, patch: Partial<Draft>) => setDrafts((d) => ({ ...d, [l.key]: { ...(d[l.key] ?? toDraft(l)), ...patch } }));
 
   // Enregistre une ligne existante modifiée quand on la quitte
   const commitExisting = (l: GridLine) => {
-    const d = drafts[l.key];
+    const d = draftsRef.current[l.key];
     if (!d) return;
     const before = toDraft(l);
     if (JSON.stringify(d) === JSON.stringify(before)) { setDrafts(({ [l.key]: _, ...rest }) => rest); return; }
@@ -138,6 +149,7 @@ export function EnvelopeGrid({
   };
 
   const commitNew = () => {
+    const newRow = newRowRef.current;
     if (!newRow.amount.trim()) { focus("new", "amount"); return; }
     const input = toInput(newRow, donors);
     if (typeof input === "string") { setErr(input); focus("new", "amount"); return; }
@@ -234,7 +246,7 @@ export function EnvelopeGrid({
               </tr>
             ))}
             <tr className="bg-accent-soft/20">
-              {renderRow("new", null, newRow, (p) => setNewRow({ ...newRow, ...p }), commitNew)}
+              {renderRow("new", null, newRow, patchNew, commitNew)}
             </tr>
           </tbody>
           <tfoot>

@@ -5,7 +5,7 @@ import os from "node:os";
 import ExcelJS from "exceljs";
 import { login, toast } from "./helpers";
 
-const uniqueDate = () => new Date(Date.UTC(new Date().getUTCFullYear(), 0, 1) + Math.floor(Math.random() * 280) * 86400000).toISOString().slice(0, 10);
+const uniqueDate = () => new Date(Date.UTC(new Date().getUTCFullYear() - 8, 0, 1) + Math.floor(Math.random() * 2900) * 86400000).toISOString().slice(0, 10);
 
 test.describe("tableur sur ordinateur", () => {
   test.use({ viewport: { width: 1440, height: 900 }, isMobile: false, hasTouch: false });
