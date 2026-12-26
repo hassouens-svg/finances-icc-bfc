@@ -161,9 +161,7 @@ async function main() {
 
   // ---------- Workflows ----------
   const wfDefs: Omit<WorkflowRule, "$id">[] = [
-    { churchId: REGION, name: "Moins de 100 €", minCents: 0, maxCents: 10000, categoryIds: [], stepRoles: ["treasurer"], stepDelaysHours: [48], priority: 0, active: true },
-    { churchId: REGION, name: "De 100 à 500 €", minCents: 10000, maxCents: 50000, categoryIds: [], stepRoles: ["treasurer", "pastor"], stepDelaysHours: [48, 72], priority: 0, active: true },
-    { churchId: REGION, name: "500 € et plus", minCents: 50000, maxCents: null, categoryIds: [], stepRoles: ["treasurer", "pastor", "mother_admin"], stepDelaysHours: [48, 72, 96], priority: 0, active: true },
+    { churchId: REGION, name: "Toutes les dépenses", minCents: 0, maxCents: null, categoryIds: [], stepRoles: ["general_treasurer"], stepDelaysHours: [72], priority: 0, active: true },
   ];
   const workflows: WorkflowRule[] = wfDefs.map((w) => ({ ...w, $id: row("approval_workflows", { ...w, archived: false }, RP) }));
 
@@ -308,7 +306,7 @@ async function main() {
     const createExpense = (title: string, cat: string, amount: number, method: string, date: string, st: string, dep?: string | null, extra: Data = {}) => {
       const id = ID.unique();
       const wf = selectWorkflow(workflows, { churchId: ch.id, amountCents: amount, categoryId: cats[cat] });
-      const roles = wf?.stepRoles ?? ["treasurer"];
+      const roles = wf?.stepRoles ?? ["general_treasurer"];
       const currentStep = st === "in_approval" ? Math.min(roles.length, 1 + (expenseIndex++ % roles.length)) : st === "draft" ? 0 : roles.length;
       const reference = ref(ch.prefix, "DEP", date);
       const bankAccountId = method === "cash" ? null : bank1;

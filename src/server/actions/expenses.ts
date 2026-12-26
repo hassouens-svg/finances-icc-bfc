@@ -6,7 +6,7 @@ import { insert, patch, audit, recordStatus, churchReference, assertNotLocked, a
 import { getLookups } from "../lookups";
 import { saveFiles } from "../files";
 import { notifyUsers, usersWithRoles, notifyRequester } from "../notify";
-import { notifyApprovers } from "../expenses";
+import { notifyApprovers, informPastors } from "../expenses";
 import { decide, currentRole } from "@/lib/workflow";
 import { zText, zCents, zDate, zId, zOptText, zBool } from "@/lib/zod";
 import { EXPENSE_PAY_METHODS } from "@/lib/schema";
@@ -97,6 +97,7 @@ export async function decideExpenseAction(_: ActionResult | null, fd: FormData):
       const owners = await usersWithRoles(church.teamId, ["treasurer"]);
       const msg = next.status === "approved" ? "approuvée — elle peut être payée" : d.decision === "rejected" ? "refusée" : "en attente d'une précision";
       await notifyUsers(owners, e.churchId, { kind: "expense", title: `Dépense ${e.reference} ${msg}`, body: d.comment, link: `/app/depenses/${e.$id}` });
+      if (next.status === "approved" || d.decision === "rejected") await informPastors(e, `Dépense ${e.reference} ${next.status === "approved" ? "approuvée" : "refusée"} : ${e.title}`, d.comment);
     }
     // Remboursement lié : la validation de la dépense valide le remboursement
     if (e.source === "reimbursement" && e.sourceId && next.status === "rejected") {

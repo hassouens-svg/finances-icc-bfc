@@ -80,6 +80,7 @@ export const ROLE_LABELS: Record<string, string> = {
   pastor: "Pasteur / Responsable",
   reader: "Lecteur",
   mother_admin: "Église mère",
+  general_treasurer: "Trésorier général",
   admin: "Administrateur église mère",
   superadmin: "Super administrateur",
 };

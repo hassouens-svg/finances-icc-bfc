@@ -9,7 +9,7 @@ import { DeleteDialog } from "@/components/admin/delete-dialog";
 import { CreateAccountDialog, EditAccessDialog } from "@/components/admin/access";
 import { accessSummary } from "@/lib/access";
 import { ActionButton } from "@/components/action-form";
-import { toggleUserAction, deleteUserAction, toggleSuperAdminAction } from "@/server/actions/admin";
+import { toggleUserAction, deleteUserAction, toggleSuperAdminAction, toggleGeneralTreasurerAction } from "@/server/actions/admin";
 import { ResendInviteButton } from "./resend";
 import { ROLE_LABELS } from "@/lib/status";
 import { initials, formatDate } from "@/lib/format";
@@ -45,6 +45,7 @@ export default async function UsersPage() {
                   <p className="flex flex-wrap items-center gap-2 text-[15px] font-medium">
                     {u.name || u.email}
                     {u.labels?.includes("superadmin") && <Badge tone="done" dot={false}>Super admin</Badge>}
+                {ms.some((m) => m.teamId === "eglise-mere" && m.roles.includes("general_treasurer")) && <Badge tone="progress" dot={false}>Trésorier général</Badge>}
                     {!u.status && <Badge tone="negative">Désactivé</Badge>}
                     {pending && <Badge tone="waiting">Invitation en attente</Badge>}
                   </p>
@@ -56,13 +57,18 @@ export default async function UsersPage() {
                 {ms.map((m) => (
                   <div key={m.$id} className="flex flex-wrap items-center gap-2 text-[13px]">
                     <span className="min-w-0 flex-1 truncate font-medium">{m.teamName}</span>
-                    <Badge tone="progress" dot={false} className="h-auto min-h-6 max-w-full whitespace-normal py-0.5">{m.teamId === "eglise-mere" ? "Administrateur église mère" : accessSummary(m.roles)}</Badge>
+                    <Badge tone="progress" dot={false} className="h-auto min-h-6 max-w-full whitespace-normal py-0.5">{m.teamId === "eglise-mere" ? [m.roles.includes("admin") || m.roles.includes("owner") ? "Administrateur église mère" : "", m.roles.includes("general_treasurer") ? "Trésorier général" : ""].filter(Boolean).join(" · ") || "Église mère" : accessSummary(m.roles)}</Badge>
                     <EditAccessDialog teamId={m.teamId} userId={m.userId} roles={m.roles} userName={u.name} churchName={m.teamName} />
                   </div>
                 ))}
               </div>
               <div className="flex gap-2 sm:flex-col">
                 {pending && <ResendInviteButton userId={u.$id} />}
+                {ctx.isSuperAdmin && (
+                  <ActionButton size="sm" variant="ghost" action={toggleGeneralTreasurerAction} payload={{ userId: u.$id }} confirm={ms.some((m) => m.teamId === "eglise-mere" && m.roles.includes("general_treasurer")) ? "Retirer le rôle de trésorier général ?" : `Désigner ${u.name || u.email} trésorier général ? Il validera les dépenses de toutes les églises.`}>
+                    {ms.some((m) => m.teamId === "eglise-mere" && m.roles.includes("general_treasurer")) ? "Retirer trésorier général" : "Trésorier général"}
+                  </ActionButton>
+                )}
                 {ctx.isSuperAdmin && u.$id !== ctx.user.id && (
                   <ActionButton size="sm" variant="ghost" action={toggleSuperAdminAction} payload={{ userId: u.$id }} confirm={u.labels?.includes("superadmin") ? "Retirer les droits de super administrateur ?" : `Donner TOUS les droits à ${u.email} ?`}>
                     {u.labels?.includes("superadmin") ? "Retirer super admin" : "Rendre super admin"}

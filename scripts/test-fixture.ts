@@ -182,6 +182,8 @@ async function main() {
     await addMember(`church-test-${slug}`, id, [...roles]);
     userIds[email] = id;
   }
+  // Trésorier général (Dijon) : désigné par le super admin, valide les dépenses de toutes les églises
+  await addMember(MOTHER_TEAM_ID, userIds["tresorier.dijon@example.com"]!, ["general_treasurer"]);
   await flush();
 
   // ---------- Données par église ----------
@@ -298,7 +300,7 @@ async function main() {
     const createExpense = (title: string, cat: string, amount: number, method: string, date: string, st: string, dep?: string | null, extra: Data = {}) => {
       const id = ID.unique();
       const wf = selectWorkflow(workflows, { churchId: ch.id, amountCents: amount, categoryId: cats[cat] });
-      const roles = wf?.stepRoles ?? ["treasurer"];
+      const roles = wf?.stepRoles ?? ["general_treasurer"];
       const currentStep = st === "in_approval" ? Math.min(roles.length, 1 + (expenseIndex++ % roles.length)) : st === "draft" ? 0 : roles.length;
       const reference = ref(ch.prefix, "DEP", date);
       const bankAccountId = method === "cash" ? null : bank1;

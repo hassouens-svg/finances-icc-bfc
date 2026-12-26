@@ -29,7 +29,9 @@ export const DATABASE_ID = "icc_finances";
 export const PRIORITIES = ["low", "normal", "high", "urgent"] as const;
 export const PAYMENT_METHODS = ["cash", "cheque", "transfer", "card", "mobile"] as const;
 export const EXPENSE_PAY_METHODS = ["cash", "bank_transfer", "card", "cheque"] as const;
-export const APPROVER_ROLES = ["treasurer", "pastor", "mother_admin"] as const;
+export const APPROVER_ROLES = ["general_treasurer", "treasurer", "pastor", "mother_admin"] as const;
+/** Rôle (dans l'équipe de l'église mère) du trésorier général : désigné par le super admin, valide les dépenses de toutes les églises. */
+export const GENERAL_TREASURER_ROLE = "general_treasurer";
 
 export const CR_STATUSES = [
   "draft", "mother_review", "initiated", "sent", "pending", "approved", "rejected", "received_full", "received_partial", "closed",

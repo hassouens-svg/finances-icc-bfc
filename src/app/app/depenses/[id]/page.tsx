@@ -74,7 +74,7 @@ export default async function ExpensePage({ params }: { params: Promise<{ id: st
                   return (
                     <li key={i} className="flex items-center gap-3 border-b border-border px-5 py-3 last:border-0">
                       <span className={cn("grid size-8 place-items-center rounded-full", rejected ? "bg-danger-soft text-danger" : done ? "bg-success text-white" : current ? "bg-accent text-white" : "bg-surface-2 text-muted")}>
-                        {rejected ? <X className="size-4" /> : done ? <Check className="size-4" /> : r === "mother_admin" ? <ShieldCheck className="size-4" /> : <Circle className="size-3" />}
+                        {rejected ? <X className="size-4" /> : done ? <Check className="size-4" /> : r === "mother_admin" || r === "general_treasurer" ? <ShieldCheck className="size-4" /> : <Circle className="size-3" />}
                       </span>
                       <span className="min-w-0 flex-1 text-[14px]">
                         <span className="font-medium">{step}. {ROLE_LABELS[r]}</span>

@@ -129,7 +129,7 @@ test("un dépôt diminue la caisse et augmente la banque", async ({ page }) => {
   await expect.poll(read, { timeout: 60_000, intervals: [2000] }).toEqual({ cash: cashBefore - total, bank: bankBefore + total });
 });
 
-test("une dépense au-dessus du seuil exige l'église mère avant paiement", async ({ page }) => {
+test("seul le trésorier général valide ; le pasteur est informé ; paiement ensuite", async ({ page }) => {
   await login(page, "tresorier.besancon@example.com");
   await page.goto("/app/depenses/nouvelle");
   await page.getByLabel("Objet").fill("Table de mixage e2e");
@@ -138,23 +138,19 @@ test("une dépense au-dessus du seuil exige l'église mère avant paiement", asy
   await page.getByRole("button", { name: "Soumettre à validation" }).click();
   await page.waitForURL(/\/app\/depenses\/(?!nouvelle)[\w]+$/);
   const url = page.url();
-  await expect(page.getByText("étape 1/3").filter({ visible: true }).first()).toBeVisible();
+  await expect(page.getByText("étape 1/1").filter({ visible: true }).first()).toBeVisible();
+  // ni le trésorier de l'église ni le pasteur ne peuvent valider
+  await expect(page.getByRole("button", { name: "Approuver" })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Marquer payée" })).toHaveCount(0);
-  // étape 1 : trésorier
-  await page.getByRole("button", { name: "Approuver" }).click();
-  await toast(page, /Étape approuvée/);
-  // étape 2 : pasteur
   await login(page, "pasteur.besancon@example.com");
   await page.goto(url);
-  await page.getByRole("button", { name: "Approuver" }).click();
-  await toast(page, /Étape approuvée/);
-  // le trésorier ne peut toujours pas payer
-  await login(page, "tresorier.besancon@example.com");
-  await page.goto(url);
-  await expect(page.getByText("En attente de validation", { exact: true })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Marquer payée" })).toHaveCount(0);
-  // étape 3 : église mère
-  await login(page, "mere@example.com");
+  await expect(page.getByRole("button", { name: "Approuver" })).toHaveCount(0);
+  await page.goto("/app/notifications");
+  await expect(page.getByText(/Dépense soumise : Table de mixage e2e/).first()).toBeVisible();
+  // le trésorier général (Dijon) valide, depuis « À valider »
+  await login(page, "tresorier.dijon@example.com");
+  await page.goto("/app/a-valider");
+  await expect(page.getByText("Table de mixage e2e").first()).toBeVisible();
   await page.goto(url);
   await page.getByRole("button", { name: "Approuver" }).click();
   await toast(page, /circuit terminé/);
@@ -196,7 +192,7 @@ test("remboursement public avec photo → validé → remboursé → dépense cr
   await page.getByRole("button", { name: "Valider" }).first().click();
   await page.getByRole("dialog").getByRole("button", { name: "Valider" }).click();
   await toast(page, /validé/);
-  // la dépense liée (< 100 €) : validation trésorier puis remboursement
+  // la dépense liée : validée par le trésorier général (Paul, Dijon), puis remboursement
   await page.goto((await page.getByRole("link", { name: /DEP-/ }).first().getAttribute("href"))!);
   await page.getByRole("button", { name: "Approuver" }).click();
   await toast(page, /circuit terminé/);

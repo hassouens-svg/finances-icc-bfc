@@ -1,3 +1,4 @@
+import { usersWithRoles } from "@/server/notify";
 import Link from "next/link";
 import { Query } from "node-appwrite";
 import {
@@ -34,7 +35,8 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   const sp = await searchParams;
   const ctx = await requireContext();
   const setups = ctx.isRegional ? await churchSetup(ctx.allChurches.filter((c) => c.active)) : [];
-  const checklist = ctx.isRegional ? <SetupChecklist hasMother={!!ctx.motherChurch} setups={setups} /> : null;
+  const hasTg = ctx.isRegional ? (await usersWithRoles("eglise-mere", ["general_treasurer"])).length > 0 : true;
+  const checklist = ctx.isRegional ? <SetupChecklist hasMother={!!ctx.motherChurch} setups={setups} hasGeneralTreasurer={hasTg} /> : null;
   if (!ctx.scopeIds.length) {
     if (ctx.isRegional) return (<><PageHeader title={`Bienvenue, ${ctx.user.name.split(" ")[0]}`} description="Votre espace est prêt. Mettons en place les églises : quelques minutes suffisent." />{checklist}</>);
     return (

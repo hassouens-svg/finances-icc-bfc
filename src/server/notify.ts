@@ -92,3 +92,14 @@ export async function notifyRequester(email: string | null | undefined, subject:
   if (!email) return;
   await sendEmail({ to: email, subject, html: emailLayout(subject, `<p>${message}</p>`, { label: "Voir le suivi", url: trackingUrl(token) }, statusLabel) });
 }
+
+/** Personnes qui valident une étape du circuit pour une église. */
+export async function approversFor(role: string, churchTeamId: string) {
+  if (role === "mother_admin") return usersWithRoles("eglise-mere", ["admin"]);
+  if (role === "general_treasurer") {
+    const tg = await usersWithRoles("eglise-mere", ["general_treasurer"]);
+    // Aucun trésorier général désigné : les administrateurs de l'église mère (qui peuvent valider) sont prévenus
+    return tg.length ? tg : usersWithRoles("eglise-mere", ["admin"]);
+  }
+  return usersWithRoles(churchTeamId, [role]);
+}

@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<style>
+@font-face { font-family: Geist; src: url(Geist-Variable.woff2) format("woff2"); font-weight: 100 900; }
+:root { --fg:#111827; --muted:#6b7280; --faint:#9ca3af; --border:#e5e7eb; --line:#d1d5db; --surface:#f7f8fa; --s2:#eff1f4; --accent:#5b3cc4; --soft:#f1eefb; --strong:#3f2a8c; --ok:#15803d; --okS:#effaf3; --slate:#334155; --ink:#1e293b; }
+* { box-sizing: border-box; margin: 0; }
+body { width: 1800px; font-family: Geist, system-ui, sans-serif; color: var(--fg); background: var(--surface); -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums; }
+.page { padding: 64px 72px 56px; }
+header { display: flex; align-items: center; gap: 18px; margin-bottom: 40px; }
+header img { width: 56px; height: 56px; border-radius: 10px; }
+.kicker { font-size: 13px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+h1 { font-size: 40px; font-weight: 650; letter-spacing: -.02em; margin-top: 2px; }
+section { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 34px 38px 38px; margin-bottom: 22px; }
+.sh { display: flex; align-items: baseline; gap: 12px; margin-bottom: 26px; }
+.sn { font-size: 14px; font-weight: 650; color: var(--accent); }
+h2 { font-size: 23px; font-weight: 620; letter-spacing: -.01em; }
+.org { display: grid; grid-template-columns: 290px 120px 380px 120px minmax(0, 1fr); align-items: center; }
+.box { border: 1px solid var(--border); border-radius: 8px; padding: 18px 20px; background: #fff; }
+.box.dark { background: var(--ink); border-color: var(--ink); color: #fff; }
+.box.mere { background: var(--soft); border-color: #d9d1f5; }
+.box .t { font-size: 17px; font-weight: 640; }
+.box .u { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; opacity: .7; margin-bottom: 6px; }
+.box ul { list-style: none; padding: 0; margin-top: 10px; display: grid; gap: 6px; }
+.box li { font-size: 14px; line-height: 1.35; padding-left: 14px; position: relative; }
+.box li::before { content: ""; position: absolute; left: 0; top: 7px; width: 6px; height: 6px; border-radius: 1px; background: currentColor; opacity: .45; }
+.box li.x { opacity: .55; text-decoration: line-through; }
+.tg { margin-top: 14px; border-top: 1px solid #d9d1f5; padding-top: 12px; }
+.tg p { font-size: 12px; font-weight: 650; letter-spacing: .1em; text-transform: uppercase; color: var(--strong); }
+.tg span { display: block; font-size: 14px; margin-top: 4px; line-height: 1.4; }
+.link { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 0 10px; }
+.link .lab { font-size: 12px; color: var(--muted); text-align: center; line-height: 1.3; }
+.link .bar { width: 100%; height: 2px; background: var(--line); position: relative; }
+.link .bar::after { content: ""; position: absolute; right: -1px; top: -4px; border-left: 8px solid var(--line); border-top: 5px solid transparent; border-bottom: 5px solid transparent; }
+.filles { display: grid; gap: 10px; }
+.fille { display: grid; grid-template-columns: 170px 1fr; gap: 16px; align-items: center; border: 1px solid var(--border); border-radius: 8px; padding: 14px 18px; }
+.fille .t { font-size: 16px; font-weight: 620; }
+.fille .s { font-size: 13px; color: var(--muted); margin-top: 2px; }
+.team { display: flex; gap: 6px; flex-wrap: wrap; }
+.tag { font-size: 12.5px; font-weight: 560; padding: 4px 8px; border-radius: 5px; background: var(--s2); color: var(--slate); }
+.tag.a { background: var(--soft); color: var(--strong); }
+.flows { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 22px; }
+.flow { border-radius: 8px; padding: 16px 18px; background: var(--surface); border: 1px solid var(--border); }
+.flow h4 { font-size: 12px; font-weight: 650; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+.flow h4 b { font-size: 16px; color: var(--accent); letter-spacing: 0; }
+.flow .items { display: flex; flex-wrap: wrap; gap: 8px; }
+.flow .it { font-size: 14px; background: #fff; border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; }
+table { width: 100%; border-collapse: separate; border-spacing: 0; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+th { background: var(--ink); color: #fff; font-size: 12.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; text-align: left; padding: 12px 14px; }
+th:first-child { width: 200px; }
+td { vertical-align: top; padding: 12px 14px; font-size: 13.5px; line-height: 1.4; border-top: 1px solid var(--border); border-left: 1px solid var(--border); color: #1f2937; }
+td:first-child { border-left: none; }
+tr:nth-child(even) td { background: #fafbfc; }
+.mod { display: flex; gap: 10px; align-items: flex-start; }
+.mod .n { font-size: 13px; font-weight: 650; color: var(--accent); width: 22px; flex: none; padding-top: 1px; }
+.mod .t { font-size: 15px; font-weight: 620; }
+.mod .s { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+td .none { color: var(--faint); }
+td b { font-weight: 620; }
+.res { color: var(--ok); font-weight: 560; }
+.v { display: inline-block; font-size: 11.5px; font-weight: 650; letter-spacing: .04em; text-transform: uppercase; padding: 2px 6px; border-radius: 4px; background: var(--soft); color: var(--strong); margin-right: 4px; }
+.i { display: inline-block; font-size: 11.5px; font-weight: 650; letter-spacing: .04em; text-transform: uppercase; padding: 2px 6px; border-radius: 4px; background: var(--s2); color: var(--slate); margin-right: 4px; }
+.rules { display: grid; grid-template-columns: 1.25fr 1fr; gap: 22px; }
+.c { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; border: 1px solid var(--border); border-radius: 8px; padding: 16px 18px; font-size: 14px; color: var(--faint); }
+.c span { color: var(--fg); background: var(--s2); border-radius: 5px; padding: 5px 10px; font-weight: 560; font-size: 14.5px; }
+.c span.m { background: var(--accent); color: #fff; }
+.c span.p { background: var(--okS); color: var(--ok); }
+.c .note { flex-basis: 100%; color: var(--muted); font-size: 13.5px; background: none; padding: 0; font-weight: 400; margin-top: 4px; }
+.lv { display: grid; gap: 8px; }
+.l { display: grid; grid-template-columns: 120px 1fr; align-items: center; gap: 12px; border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; font-size: 14px; color: #374151; }
+.pill { justify-self: start; font-size: 12.5px; font-weight: 650; border-radius: 5px; padding: 4px 9px; }
+.p0 { background: var(--s2); color: var(--muted); } .p1 { background: var(--soft); color: var(--strong); } .p2 { background: var(--accent); color: #fff; }
+.sub { font-size: 12px; font-weight: 650; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+.foot { margin-top: 18px; display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); }
+</style></head>
+<body><div class="page">
+<header>
+  <img src="logo.jpg" alt="">
+  <div><p class="kicker">ICC BFC Finances</p><h1>Qui fait quoi — de l'église mère aux églises filles</h1></div>
+</header>
+
+<section>
+  <div class="sh"><span class="sn">01</span><h2>Organisation</h2></div>
+  <div class="org">
+    <div class="box dark">
+      <p class="u">Plateforme</p>
+      <p class="t">Super administrateur</p>
+      <ul><li>Toutes les églises</li><li>Désigne l'église mère</li><li>Désigne le trésorier général</li><li>Journal d'audit</li></ul>
+    </div>
+    <div class="link"><span class="lab">crée l'église mère<br>et son accès</span><div class="bar"></div></div>
+    <div class="box mere">
+      <p class="u">Église mère · Dijon</p>
+      <p class="t">Administration régionale</p>
+      <ul><li>Crée les églises filles et leurs accès</li><li>Règle circuits, seuils, catégories</li><li>Voit toutes les églises</li><li class="x">Journal d'audit</li><li class="x">Se supprimer</li></ul>
+      <div class="tg"><p>Trésorier général</p><span>Trésorier de Dijon, désigné par le super admin : <b>valide toutes les dépenses de toutes les églises</b>.</span></div>
+    </div>
+    <div class="link"><span class="lab">crée chaque église<br>et son responsable</span><div class="bar"></div></div>
+    <div class="filles">
+      <div class="fille"><div><p class="t">Église fille</p><p class="s">ex. Besançon</p></div><div class="team"><span class="tag a">Responsable</span><span class="tag">Trésorier</span><span class="tag">Pasteur (informé)</span><span class="tag">Lecteur</span></div></div>
+      <div class="fille"><div><p class="t">Église fille</p><p class="s">ex. Chalon-sur-Saône</p></div><div class="team"><span class="tag a">Responsable</span><span class="tag">Trésorier</span><span class="tag">Pasteur (informé)</span><span class="tag">Équipe de comptage</span></div></div>
+      <div class="fille"><div><p class="t">Église fille</p><p class="s">ex. Auxerre</p></div><div class="team"><span class="tag a">Responsable</span><span class="tag">Trésorier</span><span class="tag">Pasteur (informé)</span></div></div>
+    </div>
+  </div>
+  <div class="flows">
+    <div class="flow"><h4><b>↓</b> L'église mère donne aux églises filles</h4>
+      <div class="items"><span class="it">Les accès du responsable</span><span class="it">Les circuits de validation</span><span class="it">Les seuils d'alerte</span><span class="it">Les catégories et types de dons</span></div></div>
+    <div class="flow"><h4><b>↑</b> Les églises filles remontent à l'église mère</h4>
+      <div class="items"><span class="it">Toutes leurs dépenses → trésorier général</span><span class="it">Demandes Cité Royale à valider</span><span class="it">Chiffres consolidés et comparatif</span></div></div>
+  </div>
+</section>
+
+<section>
+  <div class="sh"><span class="sn">02</span><h2>Qui fait quoi, module par module</h2></div>
+  <table>
+    <thead><tr><th>Module</th><th>Demandeur · sans compte</th><th>Trésorier (église)</th><th>Pasteur</th><th>Trésorier général</th><th>Église mère</th><th>Résultat</th></tr></thead>
+    <tbody>
+      <tr><td><div class="mod"><span class="n">01</span><div><p class="t">Cité Royale</p><p class="s">Achats, matériel</p></div></div></td>
+        <td class="none">—</td><td><b>Crée</b> la demande, l'envoie, <b>réceptionne</b></td><td>Consulte</td><td>Consulte</td><td><span class="v">Valide</span>la demande d'une église fille</td><td class="res">Reçue · clôturée</td></tr>
+      <tr><td><div class="mod"><span class="n">02</span><div><p class="t">Besoins</p><p class="s">Départements</p></div></div></td>
+        <td>Le responsable de département <b>remplit le lien</b></td><td><b>Étudie</b>, décide, <b>convertit</b></td><td>Consulte</td><td>Consulte</td><td>Voit toutes les églises</td><td class="res">Financé</td></tr>
+      <tr><td><div class="mod"><span class="n">03</span><div><p class="t">Remboursements</p><p class="s">Avances de frais</p></div></div></td>
+        <td>Le membre <b>envoie</b> ticket et montant</td><td><b>Vérifie</b>, valide la demande, <b>rembourse</b></td><td><span class="i">Informé</span></td><td><span class="v">Valide</span>la dépense liée</td><td>Voit tout</td><td class="res">Remboursé</td></tr>
+      <tr><td><div class="mod"><span class="n">04</span><div><p class="t">Dons & offrandes</p><p class="s">Chaque culte</p></div></div></td>
+        <td class="none">—</td><td><b>Saisit</b> les enveloppes, <b>compte à deux</b>, valide la séance</td><td>Consulte</td><td>Consulte</td><td>Consolide</td><td class="res">En caisse · fiche donateur</td></tr>
+      <tr><td><div class="mod"><span class="n">05</span><div><p class="t">Dépenses</p><p class="s">Projets, charges fixes</p></div></div></td>
+        <td class="none">—</td><td><b>Saisit</b> avec facture, soumet, <b>paie</b></td><td><span class="i">Informé</span>soumission et décision</td><td><span class="v">Valide</span>toutes les dépenses</td><td>Règle les circuits</td><td class="res">Payée</td></tr>
+      <tr><td><div class="mod"><span class="n">06</span><div><p class="t">Dépôts bancaires</p><p class="s">Caisse → banque</p></div></div></td>
+        <td class="none">—</td><td><b>Prépare</b>, dépose, <b>confirme</b> sur le relevé</td><td>Consulte</td><td>Consulte</td><td>Voit chaque caisse</td><td class="res">Caisse ↓ · banque ↑</td></tr>
+      <tr><td><div class="mod"><span class="n">07</span><div><p class="t">Trésorerie</p><p class="s">Budget, comptabilité</p></div></div></td>
+        <td class="none">—</td><td><b>Rapproche</b>, <b>clôture</b> le mois, exporte</td><td>Suit le budget</td><td>Voit toutes les églises</td><td><b>Rapport consolidé</b></td><td class="res">Mois clôturé · rapports</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <div class="sh"><span class="sn">03</span><h2>Règles</h2></div>
+  <div class="rules">
+    <div>
+      <p class="sub">Circuit de validation d'une dépense</p>
+      <div class="c"><span>Trésorier de l'église</span>soumet →<span class="m">Trésorier général</span>valide →<span class="p">Payée</span>
+        <span class="note">Toutes les dépenses, toutes les églises. Le pasteur est informé à la soumission et à la décision.</span></div>
+    </div>
+    <div>
+      <p class="sub">Droits par module (personnalisé)</p>
+      <div class="lv">
+        <div class="l"><span class="pill p0">Aucun accès</span>Le module disparaît du menu</div>
+        <div class="l"><span class="pill p1">Voir</span>Consulte, sans saisir</div>
+        <div class="l"><span class="pill p2">Gérer</span>Saisit et modifie</div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Circuit par défaut, modifiable par le super admin et l'église mère</span><span>Chaque église ne voit que ses propres données</span></div>
+</section>
+</div></body></html>

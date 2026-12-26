@@ -47,7 +47,7 @@ export async function setViewAction(fd: FormData): Promise<ActionResult> {
   const ctx = await getContext();
   if (!ctx) return { ok: false, error: "Session expirée." };
   const view = String(fd.get("view") ?? "");
-  if (view === "all" ? !ctx.isRegional : !ctx.churches.some((c) => c.$id === view)) return { ok: false, error: "Vue non autorisée." };
+  if (view === "all" ? !(ctx.isRegional || ctx.isGeneralTreasurer) : !ctx.churches.some((c) => c.$id === view)) return { ok: false, error: "Vue non autorisée." };
   (await cookies()).set(VIEW_COOKIE, view, { path: "/", sameSite: "lax", httpOnly: true, maxAge: 60 * 60 * 24 * 365 });
   return { ok: true };
 }

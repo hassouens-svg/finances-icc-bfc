@@ -33,7 +33,7 @@ export const MODULES: GuideModule[] = [
   },
   {
     id: "remboursements", short: "Remboursements", num: 3, title: "Remboursements", href: "/app/remboursements",
-    who: "Membres (sans compte), trésoriers, valideurs",
+    who: "Membres (sans compte), trésoriers, trésorier général (validation)",
     summary: "Rembourser une personne qui a avancé une dépense pour l'église, avec photo du justificatif.",
     steps: [
       { title: "Partager le lien", text: "En haut de l'écran Remboursements : « Copier le lien », « Partager » ou « WhatsApp », ou téléchargez le QR code à afficher à l'église." },
@@ -61,12 +61,12 @@ export const MODULES: GuideModule[] = [
   },
   {
     id: "depenses", short: "Dépenses", num: 5, title: "Dépenses, projets & validation", href: "/app/depenses",
-    who: "Trésoriers (saisie, paiement), pasteurs et église mère (validation)",
+    who: "Trésoriers (saisie, paiement), trésorier général (validation), pasteurs (informés)",
     summary: "Toute dépense suit un circuit de validation avant de pouvoir être payée.",
     steps: [
       { title: "Saisir la dépense", text: "Objet, montant, catégorie, fournisseur, photo de la facture. Rattachez-la si besoin à un projet.", href: "/app/depenses/nouvelle", cta: "Nouvelle dépense" },
-      { title: "Soumettre à validation", text: "Le circuit est choisi automatiquement (ex. < 100 € : trésorier ; 100–500 € : + pasteur ; ≥ 500 € : + église mère)." },
-      { title: "Valider", text: "Chaque valideur reçoit une notification et utilise l'écran « À valider » : Approuver, Refuser ou Demander une précision.", href: "/app/a-valider", cta: "À valider" },
+      { title: "Soumettre à validation", text: "La dépense part au trésorier général (Dijon), qui valide les dépenses de toutes les églises. Le pasteur de l'église est informé." },
+      { title: "Valider", text: "Le trésorier général reçoit une notification et utilise l'écran « À valider » : Approuver, Refuser ou Demander une précision. Le pasteur est informé de la décision.", href: "/app/a-valider", cta: "À valider" },
       { title: "Payer", text: "Après la dernière validation seulement : « Marquer payée ». La caisse ou la banque est débitée." },
     ],
     tips: ["Dépense déjà avancée ? Cochez « régularisation » : le motif est obligatoire et le circuit reste le même.", "Projets & événements : budget prévu vs réalisé avec jauge."],
@@ -120,9 +120,10 @@ export const MODULES: GuideModule[] = [
 
 export const ROLES_GUIDE: { role: string; does: string[] }[] = [
   { role: "Super administrateur", does: ["Crée les villes et les églises, désigne l'église mère, ajoute les logos", "Crée tous les comptes, y compris d'autres super administrateurs", "Voit le journal d'audit complet et règle tous les paramètres"] },
-  { role: "Administrateur église mère", does: ["Bascule entre « Toutes les églises » et une église précise", "Crée les églises filles et les comptes de leurs équipes", "Règle les circuits de validation et les alertes, valide les grosses dépenses"] },
+  { role: "Trésorier général", does: ["Désigné par le super administrateur (trésorier de Dijon)", "Valide les dépenses de toutes les églises, depuis « À valider »", "Voit les chiffres de toutes les églises"] },
+  { role: "Administrateur église mère", does: ["Bascule entre « Toutes les églises » et une église précise", "Crée les églises filles et les comptes de leurs équipes", "Règle les circuits de validation et les alertes"] },
   { role: "Trésorier", does: ["Saisit offrandes, dépenses, dépôts", "Traite remboursements et besoins, crée les demandes Cité Royale", "Gère les départements, comptes bancaires et liens publics de son église"] },
-  { role: "Pasteur / Responsable", does: ["Consulte tout ce qui concerne son église", "Valide les dépenses à son étape du circuit"] },
+  { role: "Pasteur", does: ["Consulte tout ce qui concerne son église", "Est informé de chaque dépense soumise et de sa décision (il ne valide pas)"] },
   { role: "Lecteur", does: ["Consultation seule (conseil, auditeur)"] },
 ];
 
@@ -131,6 +132,7 @@ export const FIRST_STEPS: GuideStep[] = [
   { title: "Suivre « Prochaines étapes »", text: "La fiche de l'église affiche 4 étapes à cocher en un clic : compte du trésorier (avec mot de passe ou lien d'invitation), compte bancaire, départements courants, liens publics." },
   { title: "Créer les églises filles", text: "Même chose pour Besançon, Chalon, Auxerre… Chaque église ne voit que ses propres données." },
   { title: "Créer les comptes de l'église mère", text: "Utilisateurs › « Créer un compte » › rôle « Administrateur église mère » : ils voient et pilotent toute la région.", href: "/app/admin/utilisateurs", cta: "Utilisateurs" },
+  { title: "Désigner le trésorier général", text: "Utilisateurs › bouton « Trésorier général » sur le compte du trésorier de Dijon : il validera les dépenses de toutes les églises.", href: "/app/admin/utilisateurs", cta: "Utilisateurs" },
   { title: "Vérifier les règles", text: "Circuits de validation et seuils d'alerte sont déjà réglés par défaut ; ajustez-les si besoin.", href: "/app/admin/workflows", cta: "Circuits de validation" },
   { title: "Utiliser au quotidien", text: "Offrandes chaque culte, dépôt de la caisse, dépenses à valider, liens publics partagés par WhatsApp. Le tableau de bord indique toujours « À faire maintenant »." },
 ];

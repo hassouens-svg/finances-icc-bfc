@@ -68,9 +68,8 @@ async function defaults() {
   ["Culte du dimanche", "Culte de mi-semaine", "Veillée de prière", "Événement spécial"].forEach((n, i) => L("service", n, i));
   await db.createRows({ databaseId: DATABASE_ID, tableId: "list_items", rows });
   const wf = [
-    { name: "Moins de 100 €", minCents: 0, maxCents: 10000, stepRoles: ["treasurer"], stepDelaysHours: [48] },
-    { name: "De 100 à 500 €", minCents: 10000, maxCents: 50000, stepRoles: ["treasurer", "pastor"], stepDelaysHours: [48, 72] },
-    { name: "500 € et plus", minCents: 50000, maxCents: null, stepRoles: ["treasurer", "pastor", "mother_admin"], stepDelaysHours: [48, 72, 96] },
+    // Le trésorier général valide toutes les dépenses ; le pasteur est seulement informé
+    { name: "Toutes les dépenses", minCents: 0, maxCents: null, stepRoles: ["general_treasurer"], stepDelaysHours: [72] },
   ];
   await db.createRows({ databaseId: DATABASE_ID, tableId: "approval_workflows", rows: wf.map((w) => ({ $id: ID.unique(), $permissions: RP, churchId: REGION, ...w, categoryIds: [], priority: 0, active: true, archived: false })) });
   const settings = { crPendingDays: 14, cashMaxCents: 150000, cashMaxDays: 10, noOfferingDays: 14, fiscalReceipts: false, donorRetentionYears: 6 };

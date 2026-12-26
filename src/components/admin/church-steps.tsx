@@ -52,10 +52,11 @@ export function ChurchSteps({ s, canInvite }: { s: ChurchSetup; canInvite: boole
 }
 
 /** Mise en place globale (tableau de bord du super admin / de l'église mère). */
-export function SetupChecklist({ hasMother, setups }: { hasMother: boolean; setups: ChurchSetup[] }) {
+export function SetupChecklist({ hasMother, setups, hasGeneralTreasurer = true }: { hasMother: boolean; setups: ChurchSetup[]; hasGeneralTreasurer?: boolean }) {
   const ready = setups.filter((s) => s.done === s.total).length;
   const items = [
     { done: hasMother, title: "Église mère", href: "/app/admin/eglises", cta: "Créer" },
+    { done: hasGeneralTreasurer, title: "Trésorier général", href: "/app/admin/utilisateurs", cta: "Désigner" },
     { done: setups.length > 1, title: "Églises filles", href: "/app/admin/eglises", cta: "Ajouter" },
     { done: setups.length > 0 && ready === setups.length, title: `Églises prêtes · ${ready}/${setups.length}`, href: "/app/admin/eglises", cta: "Continuer" },
   ];

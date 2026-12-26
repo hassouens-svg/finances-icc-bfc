@@ -23,7 +23,7 @@ export type Preset = "admin" | "treasurer" | "pastor" | "reader" | "custom";
 export const PRESETS: { key: Exclude<Preset, "custom">; label: string; desc: string }[] = [
   { key: "admin", label: "Responsable de l'église", desc: "Tout voir et tout gérer, y compris l'équipe et ses droits" },
   { key: "treasurer", label: "Trésorier", desc: "Gère toutes les finances : offrandes, dépenses, dépôts…" },
-  { key: "pastor", label: "Pasteur", desc: "Voit tout et valide les dépenses à son étape" },
+  { key: "pastor", label: "Pasteur", desc: "Voit tout et reste informé des dépenses" },
   { key: "reader", label: "Lecteur", desc: "Consultation seule (conseil, auditeur)" },
 ];
 

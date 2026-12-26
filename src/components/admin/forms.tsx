@@ -207,7 +207,7 @@ export function WorkflowDialog({
   churches, categories, wf,
 }: { churches: Opt[]; categories: Opt[]; wf?: { id: string; churchId: string; name: string; minCents: number; maxCents?: number | null; stepRoles: string[]; stepDelaysHours: number[]; categoryIds: string[]; priority: number } }) {
   const [steps, setSteps] = React.useState<{ role: string; delay: number }[]>(
-    wf ? wf.stepRoles.map((r, i) => ({ role: r, delay: wf.stepDelaysHours[i] ?? 72 })) : [{ role: "treasurer", delay: 48 }],
+    wf ? wf.stepRoles.map((r, i) => ({ role: r, delay: wf.stepDelaysHours[i] ?? 72 })) : [{ role: "general_treasurer", delay: 72 }],
   );
   return (
     <FormDialog
@@ -246,7 +246,8 @@ export function WorkflowDialog({
             <li key={i} className="flex items-center gap-2">
               <span className="num grid size-7 shrink-0 place-items-center rounded-full bg-accent-soft text-[12px] font-semibold text-accent-strong">{i + 1}</span>
               <Select name="stepRoles[]" value={s.role} onChange={(e) => setSteps(steps.map((x, j) => (j === i ? { ...x, role: e.target.value } : x)))} className="h-10">
-                <option value="treasurer">Trésorier</option>
+                <option value="general_treasurer">Trésorier général</option>
+                <option value="treasurer">Trésorier de l&apos;église</option>
                 <option value="pastor">Pasteur / Responsable</option>
                 <option value="mother_admin">Église mère</option>
               </Select>
@@ -257,7 +258,7 @@ export function WorkflowDialog({
             </li>
           ))}
         </ol>
-        <Button type="button" variant="secondary" size="sm" className="mt-2 self-start" onClick={() => setSteps([...steps, { role: "pastor", delay: 72 }])}><Plus /> Ajouter une étape</Button>
+        <Button type="button" variant="secondary" size="sm" className="mt-2 self-start" onClick={() => setSteps([...steps, { role: "general_treasurer", delay: 72 }])}><Plus /> Ajouter une étape</Button>
       </Field>
       <input type="hidden" name="priority" value={wf?.priority ?? 0} />
     </FormDialog>

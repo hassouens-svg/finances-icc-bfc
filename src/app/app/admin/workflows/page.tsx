@@ -47,7 +47,7 @@ export default async function WorkflowsPage() {
                   {w.stepRoles.map((r, i) => (
                     <span key={i} className="flex items-center gap-1.5">
                       {i > 0 && <ArrowRight className="size-3.5 text-muted" />}
-                      <Badge tone={r === "mother_admin" ? "done" : "progress"} dot={false}>{i + 1}. {ROLE_LABELS[r]} · {w.stepDelaysHours[i] ?? 72} h</Badge>
+                      <Badge tone={r === "mother_admin" || r === "general_treasurer" ? "done" : "progress"} dot={false}>{i + 1}. {ROLE_LABELS[r]} · {w.stepDelaysHours[i] ?? 72} h</Badge>
                     </span>
                   ))}
                 </div>

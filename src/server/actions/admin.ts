@@ -10,7 +10,7 @@ import { issuePasswordToken, randomToken } from "../tokens";
 import { sendEmail, emailLayout } from "../notify";
 import { saveLogo } from "../logo";
 import { zText, zOptText, zBool, zId, zEmail, zOptCents, zDate, zCents } from "@/lib/zod";
-import { MOTHER_TEAM_ID, REGION } from "@/lib/schema";
+import { MOTHER_TEAM_ID, REGION, GENERAL_TREASURER_ROLE } from "@/lib/schema";
 import type { ActionResult } from "@/lib/action-types";
 import type { Church } from "@/lib/types";
 
@@ -209,7 +209,10 @@ export async function updateMemberRolesAction(_: ActionResult | null, fd: FormDa
     if (d.teamId === MOTHER_TEAM_ID) {
       assertRegional(ctx);
       if (d.userId === ctx.user.id && !ctx.isSuperAdmin) throw new UserError("Vous ne pouvez pas retirer votre propre accès église mère.");
-      await setMembership(MOTHER_TEAM_ID, d.userId, raw.motherAdmin === "on" ? ["admin"] : []);
+      const { teams: t } = adminClient();
+      const cur = (await t.listMemberships({ teamId: MOTHER_TEAM_ID, queries: [Query.equal("userId", d.userId), Query.limit(1)] })).memberships[0];
+      const keepTg = cur?.roles.includes(GENERAL_TREASURER_ROLE) ? [GENERAL_TREASURER_ROLE] : [];
+      await setMembership(MOTHER_TEAM_ID, d.userId, [...(raw.motherAdmin === "on" ? ["admin"] : []), ...keepTg]);
       await audit(ctx, REGION, "update", "membership", d.userId, raw.motherAdmin === "on" ? "Accès église mère accordé" : "Accès église mère retiré");
       revalidateApp({ ref: true });
       return { ok: true, message: "Accès église mère mis à jour." };
@@ -372,7 +375,7 @@ export async function saveWorkflowAction(_: ActionResult | null, fd: FormData): 
     const raw = formToObject(fd);
     const d = z.object({
       id: zId(), churchId: z.string().min(1), name: zText("Le nom", 120), min: zOptCents(), max: zOptCents(),
-      stepRoles: z.array(z.enum(["treasurer", "pastor", "mother_admin"])).min(1, "Ajoutez au moins une étape."),
+      stepRoles: z.array(z.enum(["general_treasurer", "treasurer", "pastor", "mother_admin"])).min(1, "Ajoutez au moins une étape."),
       stepDelays: z.array(z.coerce.number().int().min(1).max(720)).default([]),
       categoryIds: z.array(z.string()).default([]), priority: z.coerce.number().int().default(0),
     }).parse({ ...raw, stepRoles: raw.stepRoles ?? [], stepDelays: raw.stepDelays ?? [], categoryIds: raw.categoryIds ?? [] });
@@ -465,6 +468,24 @@ export async function toggleSuperAdminAction(fd: FormData): Promise<ActionResult
     await audit(ctx, REGION, "update", "user", userId, `${has ? "Retrait" : "Attribution"} du rôle super administrateur : ${u.email}`);
     revalidateApp({ ref: true });
     return { ok: true, message: has ? "Droits super administrateur retirés." : "Droits super administrateur accordés." };
+  });
+}
+
+/** Désigne (ou retire) le trésorier général : il valide les dépenses de toutes les églises. Réservé au super admin. */
+export async function toggleGeneralTreasurerAction(fd: FormData): Promise<ActionResult> {
+  return run(async () => {
+    const ctx = await requireContext();
+    if (!ctx.isSuperAdmin) throw new ForbiddenError("Seul le super administrateur désigne le trésorier général.");
+    const userId = String(fd.get("userId"));
+    const { users, teams } = adminClient();
+    const u = await users.get({ userId });
+    const cur = (await teams.listMemberships({ teamId: MOTHER_TEAM_ID, queries: [Query.equal("userId", userId), Query.limit(1)] })).memberships[0];
+    const roles = cur?.roles ?? [];
+    const has = roles.includes(GENERAL_TREASURER_ROLE);
+    await setMembership(MOTHER_TEAM_ID, userId, has ? roles.filter((r) => r !== GENERAL_TREASURER_ROLE) : [...roles, GENERAL_TREASURER_ROLE]);
+    await audit(ctx, REGION, "update", "user", userId, `${has ? "Retrait" : "Désignation"} du trésorier général : ${u.email}`);
+    revalidateApp({ ref: true });
+    return { ok: true, message: has ? `${u.name || u.email} n'est plus trésorier général.` : `${u.name || u.email} est désigné trésorier général : il valide les dépenses de toutes les églises.` };
   });
 }
 

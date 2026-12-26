@@ -2,7 +2,7 @@ import "server-only";
 import { patch, recordStatus, churchById } from "./data";
 import { getLookups, getWorkflows } from "./lookups";
 import { writeMovements } from "./deposits";
-import { notifyUsers, usersWithRoles, emailUsers, emailLayout, appUrl } from "./notify";
+import { notifyUsers, usersWithRoles, emailUsers, emailLayout, appUrl, approversFor } from "./notify";
 import { selectWorkflow, submit, canBePaid, currentRole } from "@/lib/workflow";
 import { movementsForPaidExpense } from "@/lib/finance";
 import { formatEuro } from "@/lib/format";
@@ -16,7 +16,7 @@ export async function notifyApprovers(e: { $id: string; churchId: string; refere
   const role = currentRole(e);
   if (!role) return;
   const church = await churchById(e.churchId);
-  const ids = role === "mother_admin" ? await usersWithRoles("eglise-mere", ["admin"]) : await usersWithRoles(church.teamId, [role]);
+  const ids = await approversFor(role, church.teamId);
   const title = `Dépense à valider : ${e.title} (${formatEuro(e.amountCents)})`;
   await notifyUsers(ids, e.churchId, { kind: "approval", title, body: `${church.name} · étape ${e.currentStep}/${e.stepRoles.length} (${ROLE_LABELS[role]})`, link: `/app/depenses/${e.$id}` });
   await emailUsers(ids, title, emailLayout("Une dépense attend votre validation", `<p><b>${e.title}</b> — ${formatEuro(e.amountCents)}<br/>${church.name} · ${e.reference}</p>`, { label: "Voir et valider", url: appUrl(`/app/depenses/${e.$id}`) }, `Étape ${e.currentStep}/${e.stepRoles.length}`));
@@ -26,12 +26,13 @@ export async function notifyApprovers(e: { $id: string; churchId: string; refere
 export async function submitExpenseInternal(ctx: Pick<AppContext, "user">, e: Expense) {
   const wfs = await getWorkflows();
   const wf = selectWorkflow(wfs, { churchId: e.churchId, amountCents: e.amountCents, categoryId: e.categoryId });
-  const steps = wf?.stepRoles ?? ["treasurer"];
+  const steps = wf?.stepRoles ?? ["general_treasurer"];
   const st = submit(steps);
   const data = { status: st.status, currentStep: st.currentStep, totalSteps: st.totalSteps, stepRoles: st.stepRoles, workflowId: wf?.$id ?? null, stepStartedAt: new Date().toISOString() };
   await patch("expenses", e.$id, data);
-  await recordStatus({ id: ctx.user.id, name: ctx.user.name }, e.churchId, "expense", e.$id, e.status, st.status, wf ? `Circuit : ${wf.name}` : "Circuit par défaut (trésorier)");
+  await recordStatus({ id: ctx.user.id, name: ctx.user.name }, e.churchId, "expense", e.$id, e.status, st.status, wf ? `Circuit : ${wf.name}` : "Circuit par défaut (trésorier général)");
   await notifyApprovers({ ...e, ...data } as Expense);
+  await informPastors(e, `Dépense soumise : ${e.title} (${formatEuro(e.amountCents)})`, "Pour information : elle est envoyée au trésorier général pour validation.");
   return data;
 }
 
@@ -45,3 +46,10 @@ export async function payExpenseInternal(ctx: Pick<AppContext, "user">, e: Expen
   await recordStatus({ id: ctx.user.id, name: ctx.user.name }, e.churchId, "expense", e.$id, "approved", "paid");
 }
 
+
+/** Le pasteur ne valide pas : il est informé des dépenses de son église (soumission et décision). */
+export async function informPastors(e: { $id: string; churchId: string }, title: string, body?: string | null) {
+  const church = await churchById(e.churchId);
+  const ids = await usersWithRoles(church.teamId, ["pastor"]);
+  if (ids.length) await notifyUsers(ids, e.churchId, { kind: "expense", title, body: body ?? undefined, link: `/app/depenses/${e.$id}` });
+}

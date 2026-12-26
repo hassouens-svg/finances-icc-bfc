@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { Query } from "node-appwrite";
 import { adminList, churchById } from "@/server/data";
-import { notifyUsers, usersWithRoles, emailUsers, emailLayout, appUrl } from "@/server/notify";
+import { notifyUsers, usersWithRoles, emailUsers, emailLayout, appUrl, approversFor } from "@/server/notify";
 import { getSettings } from "@/server/lookups";
 import { computeBalances } from "@/lib/finance";
 import { currentRole } from "@/lib/workflow";
@@ -27,7 +27,7 @@ export async function GET(req: NextRequest) {
     const delay = 72 * 3600_000;
     if (Date.now() - new Date(e.stepStartedAt).getTime() < delay) continue;
     const church = await churchById(e.churchId);
-    const ids = role === "mother_admin" ? await usersWithRoles("eglise-mere", ["admin"]) : await usersWithRoles(church.teamId, [role]);
+    const ids = await approversFor(role, church.teamId);
     await notifyUsers(ids, e.churchId, { kind: "reminder", title: `Rappel : dépense à valider (${formatEuro(e.amountCents)})`, body: `${e.title} — ${church.name}`, link: `/app/depenses/${e.$id}` });
     await emailUsers(ids, `Rappel : une dépense attend votre validation`, emailLayout("Validation en retard", `<p><b>${e.title}</b> — ${formatEuro(e.amountCents)} (${church.name})</p>`, { label: "Valider", url: appUrl(`/app/depenses/${e.$id}`) }));
     out.reminders++;
