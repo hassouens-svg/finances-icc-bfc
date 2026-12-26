@@ -1,5 +1,7 @@
 import "server-only";
 import { cache } from "react";
+import { unstable_cache } from "next/cache";
+import { REF_CACHE } from "./ref-cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { adminClient, listAll, Query } from "@/lib/appwrite/server";
@@ -31,14 +33,14 @@ export type AppContext = {
   motherChurch: Church | null;
 };
 
-export const getAllChurches = cache(async () => {
+export const getAllChurches = cache(unstable_cache(async () => {
   const { db } = adminClient();
   const [churches, cities] = await Promise.all([
     listAll<Church>(db, "churches", [Query.orderAsc("name")]),
     listAll<City>(db, "cities", [Query.orderAsc("name")]),
   ]);
   return { churches, cities };
-});
+}, ["all-churches"], REF_CACHE));
 
 export const getContext = cache(async (): Promise<AppContext | null> => {
   const user = await getCurrentUser();

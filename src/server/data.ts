@@ -1,6 +1,7 @@
 import "server-only";
 import { ID, Permission, Role, AppwriteException } from "node-appwrite";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
+import { REF_TAG } from "./ref-cache";
 import { adminClient, userClient, listAll, getRow, Query, DATABASE_ID } from "@/lib/appwrite/server";
 import { REGION } from "@/lib/schema";
 import { TABLE_MODULE, ENTITY_MODULE, type ModuleKey } from "@/lib/access";
@@ -192,6 +193,7 @@ export async function removeMovementsFor(sourceType: string, sourceId: string) {
   for (const r of rows) await remove("cash_movements", r.$id);
 }
 
-export function revalidateApp() {
+export function revalidateApp(opts?: { ref?: boolean }) {
+  if (opts?.ref) revalidateTag(REF_TAG);
   revalidatePath("/app", "layout");
 }

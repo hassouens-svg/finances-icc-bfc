@@ -137,7 +137,7 @@ export async function importOfferingsAction(input: { churchId: string; batchId: 
       total += t.entered;
     }
     await audit(ctx, d.churchId, "import", "import_offerings", d.batchId, `Import Excel « ${d.fileName} » : ${lineCount} dons, ${formatEuro(total)}, ${newDonors.length} nouveau(x) donateur(s)`);
-    revalidateApp();
+    revalidateApp({ ref: true });
     return { ok: true, data: { lines: lineCount, total, donors: newDonors.length, sessions: groups.size } };
   });
 }
@@ -186,7 +186,7 @@ export async function importExpensesAction(input: { churchId: string; batchId: s
     }
     const total = rows.reduce((a, r) => a + r.amountCents, 0);
     await audit(ctx, d.churchId, "import", "import_expenses", d.batchId, `Import Excel « ${d.fileName} » : ${rows.length} dépenses, ${formatEuro(total)}${created ? `, ${created} catégorie(s) créée(s)` : ""}`);
-    revalidateApp();
+    revalidateApp({ ref: true });
     return { ok: true, data: { lines: rows.length, total, categories: created } };
   });
 }
@@ -218,7 +218,7 @@ export async function undoImportAction(fd: FormData): Promise<ActionResult> {
       n++;
     }
     await audit(ctx, churchId, "delete", "import", batchId, `Import annulé : ${n} ligne(s) supprimée(s)`);
-    revalidateApp();
+    revalidateApp({ ref: true });
     return { ok: true, message: `Import annulé : ${n} ligne(s) supprimée(s).` };
   });
 }

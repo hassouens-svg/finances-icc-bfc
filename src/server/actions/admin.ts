@@ -30,7 +30,7 @@ export async function saveCityAction(_: ActionResult | null, fd: FormData): Prom
       const row = await db.createRow({ databaseId: DATABASE_ID, tableId: "cities", rowId: ID.unique(), data: { name: d.name, region: d.region ?? "Bourgogne-Franche-Comté" }, permissions: regionPermissions() });
       await audit(ctx, REGION, "create", "city", row.$id, `Ville créée : ${d.name}`, null, d);
     }
-    revalidateApp();
+    revalidateApp({ ref: true });
     return { ok: true, message: d.id ? "Ville modifiée." : "Ville créée." };
   });
 }
@@ -77,7 +77,7 @@ export async function saveChurchAction(_: ActionResult | null, fd: FormData): Pr
       if (logo instanceof File && logo.size > 0) await patch("churches", d.id, { logoFileId: await saveLogo(logo, before.logoFileId) });
       try { await teams.updateName({ teamId: before.teamId, name: d.name }); } catch {}
       await audit(ctx, d.id, "update", "church", d.id, `Église modifiée : ${d.name}`, before, d);
-      revalidateApp();
+      revalidateApp({ ref: true });
       return { ok: true, message: "Église modifiée." };
     }
 
@@ -106,12 +106,12 @@ export async function saveChurchAction(_: ActionResult | null, fd: FormData): Pr
     const logo = fd.get("logo");
     if (logo instanceof File && logo.size > 0) await patch("churches", id, { logoFileId: await saveLogo(logo) });
     await audit(ctx, id, "create", "church", id, `Église créée : ${d.name}`, null, d);
-    revalidateApp();
+    revalidateApp({ ref: true });
     // Accès de l'église créé en même temps (responsable de l'église ; pour l'église mère : aussi admin de la région)
     const church = { $id: id, name: d.name, teamId } as Church;
     const r = await grantAccount({ email: acc.accessEmail, name: acc.accessName, password: acc.accessPassword, church, churchRoles: ["admin"], motherAdmin: d.isMother });
     await audit(ctx, id, "invite", "user", r.userId, `Accès de l'église créé : ${acc.accessEmail}${d.isMother ? " (responsable + admin église mère)" : " (responsable)"}`);
-    revalidateApp();
+    revalidateApp({ ref: true });
     return {
       ok: true,
       message: `Église « ${d.name} » et son accès (${acc.accessEmail}) créés.`,
@@ -139,7 +139,7 @@ export async function toggleChurchActiveAction(fd: FormData): Promise<ActionResu
     if (c.isMother && c.active) throw new UserError("L'église mère ne peut pas être archivée.");
     await patch("churches", id, { active: !c.active });
     await audit(ctx, id, c.active ? "archive" : "restore", "church", id, `${c.active ? "Archivage" : "Réactivation"} : ${c.name}`);
-    revalidateApp();
+    revalidateApp({ ref: true });
     return { ok: true, message: c.active ? "Église archivée." : "Église réactivée." };
   });
 }
@@ -160,7 +160,7 @@ export async function deleteChurchAction(_: ActionResult | null, fd: FormData): 
     const { purgeChurch } = await import("../purge");
     const r = await purgeChurch(c, ctx.user.id);
     await audit(ctx, REGION, "delete", "church", id, `Église supprimée définitivement : ${c.name} (${r.rows} élément(s), ${r.files} fichier(s), ${r.users} compte(s))`);
-    revalidateApp();
+    revalidateApp({ ref: true });
     return { ok: true, message: `Église « ${c.name} » supprimée définitivement.`, redirect: "/app/admin/eglises" };
   });
 }
@@ -190,7 +190,7 @@ export async function inviteUserAction(_: ActionResult | null, fd: FormData): Pr
     if (church && !churchRoles.length && !motherAdmin && !superAdmin) throw new UserError("Choisissez les droits de la personne.");
     const r = await grantAccount({ email: d.email, name: d.name, password: d.password || null, church, churchRoles, motherAdmin, superAdmin });
     await audit(ctx, church?.$id ?? REGION, "invite", "user", r.userId, `Compte ${d.email} : ${[...churchRoles, motherAdmin ? "admin église mère" : "", superAdmin ? "super admin" : ""].filter(Boolean).join(", ")}`);
-    revalidateApp();
+    revalidateApp({ ref: true });
     return {
       ok: true,
       message: d.password ? "Compte créé : la personne peut se connecter avec ce mot de passe." : r.isNew ? "Compte créé : envoyez-lui le lien d'invitation." : "Accès ajoutés à la personne (compte existant).",
@@ -211,7 +211,7 @@ export async function updateMemberRolesAction(_: ActionResult | null, fd: FormDa
       if (d.userId === ctx.user.id && !ctx.isSuperAdmin) throw new UserError("Vous ne pouvez pas retirer votre propre accès église mère.");
       await setMembership(MOTHER_TEAM_ID, d.userId, raw.motherAdmin === "on" ? ["admin"] : []);
       await audit(ctx, REGION, "update", "membership", d.userId, raw.motherAdmin === "on" ? "Accès église mère accordé" : "Accès église mère retiré");
-      revalidateApp();
+      revalidateApp({ ref: true });
       return { ok: true, message: "Accès église mère mis à jour." };
     }
     const church = ctx.allChurches.find((c) => c.teamId === d.teamId);
@@ -222,7 +222,7 @@ export async function updateMemberRolesAction(_: ActionResult | null, fd: FormDa
     await setMembership(d.teamId, d.userId, roles);
     void teams;
     await audit(ctx, church.$id, "update", "membership", d.userId, roles.length ? `Droits modifiés : ${roles.join(", ")}` : "Accès retiré");
-    revalidateApp();
+    revalidateApp({ ref: true });
     return { ok: true, message: roles.length ? "Droits mis à jour." : "Accès retiré." };
   });
 }
@@ -239,7 +239,7 @@ export async function toggleUserAction(fd: FormData): Promise<ActionResult> {
     await users.updateStatus({ userId, status: !u.status });
     if (u.status) await users.deleteSessions({ userId });
     await audit(ctx, REGION, u.status ? "disable" : "enable", "user", userId, `${u.status ? "Désactivation" : "Réactivation"} de ${u.email}`);
-    revalidateApp();
+    revalidateApp({ ref: true });
     return { ok: true, message: u.status ? "Utilisateur désactivé." : "Utilisateur réactivé." };
   });
 }
@@ -260,7 +260,7 @@ export async function deleteUserAction(_: ActionResult | null, fd: FormData): Pr
     if (String(fd.get("confirm") ?? "").trim().toLowerCase() !== u.email.toLowerCase()) throw new UserError("Recopiez exactement l'email du compte pour confirmer.");
     await users.delete({ userId });
     await audit(ctx, REGION, "delete", "user", userId, `Compte supprimé définitivement : ${u.email}`);
-    revalidateApp();
+    revalidateApp({ ref: true });
     return { ok: true, message: `Compte ${u.email} supprimé.` };
   });
 }
@@ -300,7 +300,7 @@ export async function saveDepartmentAction(_: ActionResult | null, fd: FormData)
       const row = await insert("departments", d.churchId, { ...data, createdBy: ctx.user.id });
       await audit(ctx, d.churchId, "create", "department", row.$id, `Département créé : ${d.name}`, null, data);
     }
-    revalidateApp();
+    revalidateApp({ ref: true });
     return { ok: true, message: "Département enregistré." };
   });
 }
@@ -317,7 +317,7 @@ export async function archiveRowAction(fd: FormData): Promise<ActionResult> {
     else assertManage(ctx, row.churchId, "parametres");
     await patch(table, id, { archived: !row.archived });
     await audit(ctx, row.churchId, row.archived ? "restore" : "archive", table, id, `${row.archived ? "Restauration" : "Archivage"} : ${row.name ?? row.label ?? id}`);
-    revalidateApp();
+    revalidateApp({ ref: true });
     return { ok: true, message: row.archived ? "Élément restauré." : "Élément archivé." };
   });
 }
@@ -340,7 +340,7 @@ export async function saveListItemAction(_: ActionResult | null, fd: FormData): 
     if (d.id) await patch("list_items", d.id, data);
     else await insert("list_items", d.churchId, { ...data, createdBy: ctx.user.id }, { permissions: d.churchId === REGION ? regionPermissions() : await permsFor(d.churchId) });
     await audit(ctx, d.churchId, d.id ? "update" : "create", "list_item", d.id, `Liste ${d.kind} : ${d.name}`, null, data);
-    revalidateApp();
+    revalidateApp({ ref: true });
     return { ok: true, message: "Élément enregistré." };
   });
 }
@@ -359,7 +359,7 @@ export async function saveBankAccountAction(_: ActionResult | null, fd: FormData
     if (d.id) await patch("bank_accounts", d.id, data);
     else await insert("bank_accounts", d.churchId, { ...data, createdBy: ctx.user.id });
     await audit(ctx, d.churchId, d.id ? "update" : "create", "bank_account", d.id, `Compte bancaire : ${d.label}`, null, data);
-    revalidateApp();
+    revalidateApp({ ref: true });
     return { ok: true, message: "Compte enregistré." };
   });
 }
@@ -385,7 +385,7 @@ export async function saveWorkflowAction(_: ActionResult | null, fd: FormData): 
     if (d.id) await patch("approval_workflows", d.id, data);
     else await insert("approval_workflows", d.churchId, { ...data, createdBy: ctx.user.id }, { permissions: perms });
     await audit(ctx, d.churchId, d.id ? "update" : "create", "workflow", d.id, `Workflow : ${d.name}`, null, data);
-    revalidateApp();
+    revalidateApp({ ref: true });
     return { ok: true, message: "Règle de validation enregistrée." };
   });
 }
@@ -401,7 +401,7 @@ export async function createPublicLinkAction(_: ActionResult | null, fd: FormDat
     assertManage(ctx, d.churchId, "parametres");
     const row = await insert("public_links", d.churchId, { ...d, token: randomToken(18), active: true, createdBy: ctx.user.id });
     await audit(ctx, d.churchId, "create", "public_link", row.$id, `Lien public créé (${d.kind})`);
-    revalidateApp();
+    revalidateApp({ ref: true });
     return { ok: true, message: "Lien créé." };
   });
 }
@@ -415,7 +415,7 @@ export async function togglePublicLinkAction(fd: FormData): Promise<ActionResult
     assertManage(ctx, row.churchId, "parametres");
     await patch("public_links", id, { active: !row.active });
     await audit(ctx, row.churchId, "update", "public_link", id, row.active ? "Lien désactivé" : "Lien activé");
-    revalidateApp();
+    revalidateApp({ ref: true });
     return { ok: true, message: row.active ? "Lien désactivé." : "Lien activé." };
   });
 }
@@ -447,7 +447,7 @@ export async function saveSettingsAction(_: ActionResult | null, fd: FormData): 
       }
     }
     await audit(ctx, REGION, "update", "settings", null, "Paramètres d'alerte modifiés", null, values);
-    revalidateApp();
+    revalidateApp({ ref: true });
     return { ok: true, message: "Paramètres enregistrés." };
   });
 }
@@ -463,7 +463,7 @@ export async function toggleSuperAdminAction(fd: FormData): Promise<ActionResult
     const has = u.labels?.includes("superadmin");
     await users.updateLabels({ userId, labels: has ? (u.labels ?? []).filter((l) => l !== "superadmin") : [...(u.labels ?? []), "superadmin"] });
     await audit(ctx, REGION, "update", "user", userId, `${has ? "Retrait" : "Attribution"} du rôle super administrateur : ${u.email}`);
-    revalidateApp();
+    revalidateApp({ ref: true });
     return { ok: true, message: has ? "Droits super administrateur retirés." : "Droits super administrateur accordés." };
   });
 }
@@ -483,7 +483,7 @@ export async function quickPublicLinkAction(fd: FormData): Promise<ActionResult>
       const row = await insert("public_links", churchId, { kind, departmentId: null, token: randomToken(18), label: kind === "funding" ? "Besoins des départements" : "Remboursements", active: true, createdBy: ctx.user.id });
       await audit(ctx, churchId, "create", "public_link", row.$id, `Lien public créé (${kind})`);
     }
-    revalidateApp();
+    revalidateApp({ ref: true });
     return { ok: true, message: "Lien prêt : copiez-le ou partagez-le." };
   });
 }
@@ -499,7 +499,7 @@ export async function defaultDepartmentsAction(fd: FormData): Promise<ActionResu
     let n = 0;
     for (const name of names) if (!existing.has(name.toLowerCase())) { await insert("departments", churchId, { name, createdBy: ctx.user.id }); n++; }
     await audit(ctx, churchId, "create", "department", null, `${n} départements standards ajoutés`);
-    revalidateApp();
+    revalidateApp({ ref: true });
     return { ok: true, message: n ? `${n} départements ajoutés. Renommez ou archivez ceux qui ne servent pas.` : "Les départements standards existent déjà." };
   });
 }
