@@ -1,0 +1,12 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "icc-bfc-finances",
+  "main": "cloudflare/worker.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "icc-bfc-finances" }],
+  "observability": { "enabled": true },
+  // Alertes quotidiennes (07:00 UTC), comme sur Vercel
+  "triggers": { "crons": ["0 7 * * *"] }
+}
