@@ -30,9 +30,13 @@ export function testPrefix() {
   return "X" + Array.from({ length: 3 }, () => a[Math.floor(Math.random() * 26)]).join("");
 }
 
-/** Remplit les accès obligatoires du modal « Nouvelle église ». */
+/** Remplit les comptes du modal « Nouvelle église » : le pasteur, et le trésorier (qui gère l'église) avec cet email. */
 export async function fillChurchAccess(dlg: import("@playwright/test").Locator, email: string, name = "Responsable Test") {
-  await dlg.getByLabel("Nom du responsable").fill(name);
-  await dlg.getByLabel("Email de connexion").fill(email);
-  await dlg.getByLabel("Mot de passe").fill(PASSWORD);
+  const p = dlg.page();
+  await p.locator("#pastorName").fill("Pasteur Test");
+  await p.locator("#pastorEmail").fill(`pasteur.${email}`);
+  await p.locator("#pastorPassword").fill(PASSWORD);
+  await p.locator("#trName").fill(name);
+  await p.locator("#trEmail").fill(email);
+  await p.locator("#trPassword").fill(PASSWORD);
 }

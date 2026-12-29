@@ -63,7 +63,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
     expense: (id) => `/app/depenses/${id}`, offering_session: (id) => `/app/offrandes/${id}`, deposit: (id) => `/app/depots/${id}`,
     reimbursement: (id) => `/app/remboursements/${id}`, funding_request: (id) => `/app/besoins/${id}`, cr_request: (id) => `/app/cite-royale/${id}`,
   };
-  const activityChurches = ctx.scopeIds.filter((id) => ctx.isSuperAdmin || ctx.isGeneralTreasurer || ctx.isRegional || canManageTeam(ctx, id));
+  const activityChurches = ctx.scopeIds.filter((id) => ctx.seesAll || canManageTeam(ctx, id));
   const activity: ActivityItem[] = activityChurches.length
     ? (await adminList<AuditLog>("audit_logs", [
         Query.equal("churchId", activityChurches),

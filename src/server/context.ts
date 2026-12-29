@@ -6,7 +6,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { adminClient, listAll, Query } from "@/lib/appwrite/server";
 import { getCurrentUser } from "./auth";
-import { MOTHER_TEAM_ID, GENERAL_TREASURER_ROLE } from "@/lib/schema";
+import { MOTHER_TEAM_ID, GENERAL_TREASURER_ROLE, PRINCIPAL_PASTOR_ROLE } from "@/lib/schema";
 import type { Church, ChurchRole, City } from "@/lib/types";
 import { computeAccess, type Access, type ModuleKey } from "@/lib/access";
 
@@ -20,6 +20,10 @@ export type AppContext = {
   isRegional: boolean;
   /** trésorier général (désigné par le super admin) : voit toutes les églises et valide les dépenses */
   isGeneralTreasurer: boolean;
+  /** Pasteur de l'église mère : lecture de toutes les églises, sans validation. */
+  isPrincipalPastor: boolean;
+  /** Voit toutes les églises (église mère, trésorier général, pasteur principal). */
+  seesAll: boolean;
   allChurches: Church[];
   cities: City[];
   /** églises auxquelles l'utilisateur a accès */
@@ -57,11 +61,13 @@ export const getContext = cache(async (): Promise<AppContext | null> => {
   const access: Record<string, Access> = {};
   let isMotherAdmin = false;
   let isGeneralTreasurer = false;
+  let isPrincipalPastor = false;
   for (const m of memberships.memberships) {
     if (!m.confirm) continue;
     if (m.teamId === MOTHER_TEAM_ID) {
       if (m.roles.includes("admin") || m.roles.includes("owner")) isMotherAdmin = true;
       if (m.roles.includes(GENERAL_TREASURER_ROLE)) isGeneralTreasurer = true;
+      if (m.roles.includes(PRINCIPAL_PASTOR_ROLE)) isPrincipalPastor = true;
       continue;
     }
     const church = allChurches.find((c) => c.teamId === m.teamId);
@@ -73,7 +79,7 @@ export const getContext = cache(async (): Promise<AppContext | null> => {
   }
   const isRegional = isSuperAdmin || isMotherAdmin;
   const active = allChurches.filter((c) => c.active);
-  const seesAll = isRegional || isGeneralTreasurer;
+  const seesAll = isRegional || isGeneralTreasurer || isPrincipalPastor;
   const churches = seesAll ? active : active.filter((c) => roles[c.$id]?.length);
   const motherChurch = allChurches.find((c) => c.isMother) ?? null;
 
@@ -86,7 +92,7 @@ export const getContext = cache(async (): Promise<AppContext | null> => {
   const scopeIds = view === "all" ? churches.map((c) => c.$id) : view ? [view] : [];
   return {
     user: { id: user.$id, name: user.name || user.email, email: user.email },
-    isSuperAdmin, isMotherAdmin, isRegional, isGeneralTreasurer, allChurches, cities, churches, roles, access, view, scopeIds,
+    isSuperAdmin, isMotherAdmin, isRegional, isGeneralTreasurer, isPrincipalPastor, seesAll, allChurches, cities, churches, roles, access, view, scopeIds,
     activeChurch: view === "all" ? null : churches.find((c) => c.$id === view) ?? null,
     motherChurch,
   };
@@ -108,7 +114,7 @@ export function hasRole(ctx: AppContext, churchId: string, ...wanted: ChurchRole
 export function levelOf(ctx: AppContext, churchId: string, module: ModuleKey) {
   if (ctx.isRegional) return "edit";
   const own = ctx.access[churchId]?.modules[module] ?? "none";
-  return own === "none" && ctx.isGeneralTreasurer ? "view" : own;
+  return own === "none" && (ctx.isGeneralTreasurer || ctx.isPrincipalPastor) ? "view" : own;
 }
 /**
  * Peut saisir / modifier. Avec un module : droit « gérer » sur ce module.
@@ -122,7 +128,7 @@ export function canManage(ctx: AppContext, churchId: string, module?: ModuleKey)
   return a.admin || a.preset === "treasurer";
 }
 export function canRead(ctx: AppContext, churchId: string, module?: ModuleKey) {
-  if (ctx.isRegional || ctx.isGeneralTreasurer) return true;
+  if (ctx.seesAll) return true;
   const a = ctx.access[churchId];
   if (!a) return false;
   return module ? a.modules[module] !== "none" : true;
@@ -133,7 +139,7 @@ export function canManageTeam(ctx: AppContext, churchId: string) {
 }
 /** Le module est-il visible dans au moins une église de la vue courante ? */
 export function canSeeModule(ctx: AppContext, module: ModuleKey) {
-  return ctx.isRegional || ctx.isGeneralTreasurer || ctx.scopeIds.some((id) => canRead(ctx, id, module));
+  return ctx.seesAll || ctx.scopeIds.some((id) => canRead(ctx, id, module));
 }
 export function canApproveAs(ctx: AppContext, churchId: string, role: string) {
   if (ctx.isSuperAdmin) return true;

@@ -8,6 +8,7 @@ import { movementsForPaidExpense } from "@/lib/finance";
 import { formatEuro } from "@/lib/format";
 import { ROLE_LABELS } from "@/lib/status";
 import { UserError } from "./action";
+import { MOTHER_TEAM_ID, PRINCIPAL_PASTOR_ROLE } from "@/lib/schema";
 import type { AppContext } from "./context";
 import type { Expense } from "@/lib/types";
 
@@ -50,6 +51,6 @@ export async function payExpenseInternal(ctx: Pick<AppContext, "user">, e: Expen
 /** Le pasteur ne valide pas : il est informé des dépenses de son église (soumission et décision). */
 export async function informPastors(e: { $id: string; churchId: string }, title: string, body?: string | null) {
   const church = await churchById(e.churchId);
-  const ids = await usersWithRoles(church.teamId, ["pastor"]);
+  const ids = [...new Set([...(await usersWithRoles(church.teamId, ["pastor"])), ...(await usersWithRoles(MOTHER_TEAM_ID, [PRINCIPAL_PASTOR_ROLE]))])];
   if (ids.length) await notifyUsers(ids, e.churchId, { kind: "expense", title, body: body ?? undefined, link: `/app/depenses/${e.$id}` });
 }

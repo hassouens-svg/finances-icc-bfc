@@ -76,7 +76,8 @@ svg.links { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1;
 // ---------- Données : un schéma par fonctionnalité ----------
 const L = {
   sa: ["Super admin", "Plateforme"],
-  tg: ["Trésorier général", "Dijon · valide"],
+  tg: ["Trésoriers généraux", "1 ou 2 · valident"],
+  pp: ["Pasteur principal", "voit tout · informé"],
   mere: ["Église mère", "Administration"],
   resp: ["Responsable", "de l'église"],
   tres: ["Trésorier", "de l'église"],
@@ -87,28 +88,39 @@ const L = {
   sys: ["Application", "automatique"],
 };
 const F = [
-  { k: "Mise en place", t: "Créer une église et ses accès", sub: "Le super admin ou le trésorier général crée l'église ; son responsable compose ensuite son équipe.",
-    lanes: ["sa", "sys", "resp"],
+  { k: "Mise en place", t: "L'église mère et ses comptes", sub: "Le super admin crée l'église mère avec son pasteur principal et ses trésoriers généraux, en une fois.",
+    lanes: ["sa", "sys", "tg", "pp"],
     steps: [
-      { l: "sa", t: "Nouvelle église", d: "Nom, ville, logo, préfixe des références", st: "Super admin ou trésorier général" },
-      { l: "sys", t: "Équipe et accès créés", d: "Compte du responsable (email + mot de passe)", kind: "sys" },
-      { l: "resp", t: "Première connexion", d: "Voit et gère toute son église" },
-      { l: "resp", t: "Crée son équipe", d: "Trésorier, pasteur, compteurs… droits par module" },
-      { l: "resp", t: "Compte bancaire", d: "Solde de départ, départements" },
-      { l: "resp", t: "Liens publics", d: "Besoins et remboursements · WhatsApp, QR", st: "Église prête", kind: "ok" },
+      { l: "sa", t: "Crée l'église mère", d: "Nom, ville, logo, préfixe · case « Église mère »", st: "Super admin" },
+      { l: "sa", t: "Saisit les comptes", d: "Pasteur principal + 1 ou 2 trésoriers généraux (email, mot de passe)" },
+      { l: "sys", t: "Comptes créés", d: "Même rang pour les 2 trésoriers · 2 au plus", kind: "sys" },
+      { l: "tg", t: "Se connectent", d: "Voient toutes les églises, valident toutes les dépenses", kind: "key" },
+      { l: "pp", t: "Se connecte", d: "Voit toutes les églises, ne valide rien", kind: "info" },
+      { l: "tg", t: "Créent les églises", d: "Chaque église avec son pasteur et son trésorier", st: "Région prête", kind: "ok" },
     ],
-    notes: [["Qui crée les églises", "Le super admin et le trésorier général. L'église mère peut aussi le faire."], ["Église mère", "Seul le super admin la désigne."], ["Mise en place", "La fiche de l'église affiche les étapes restantes, chacune en un clic."]] },
+    notes: [["Qui crée les églises", "Le super admin et les trésoriers généraux."], ["Église mère", "Seul le super admin la crée et la désigne."], ["Traçabilité", "Chaque action porte le nom de son auteur : activité récente sur le tableau de bord."]] },
+  { k: "Mise en place", t: "Une église fille et ses comptes", sub: "Créée avec son pasteur (informé) et son trésorier, qui gère l'église au quotidien.",
+    lanes: ["tg", "sys", "tres", "past"],
+    steps: [
+      { l: "tg", t: "Nouvelle église", d: "Nom, ville, logo, préfixe des références", st: "Trésorier général ou super admin" },
+      { l: "tg", t: "Saisit les comptes", d: "Pasteur de l'église + trésorier de l'église" },
+      { l: "sys", t: "Comptes créés", d: "Le trésorier gère l'église et son équipe", kind: "sys" },
+      { l: "past", t: "Se connecte", d: "Voit toute son église, tenu informé", kind: "info" },
+      { l: "tres", t: "Crée son équipe", d: "Compteurs, lecteurs… droits par module" },
+      { l: "tres", t: "Compte bancaire, liens publics", d: "Solde de départ, départements, QR", st: "Église prête", kind: "ok" },
+    ],
+    notes: [["Pasteur", "Voit tout, reçoit les notifications, ne valide aucune dépense."], ["Trésorier", "Saisit, gère l'équipe ; la validation reste au trésorier général."], ["Mise en place", "La fiche de l'église affiche les étapes restantes."]] },
   { k: "Accès", t: "Comptes et droits par module", sub: "Chacun ne voit que ce qu'on lui a ouvert, module par module.",
     lanes: ["sa", "resp", "sys", "mem"],
     steps: [
-      { l: "sa", t: "Désigne les rôles clés", d: "Église mère, trésorier général", kind: "key" },
+      { l: "sa", t: "Désigne les rôles clés", d: "Église mère, trésoriers généraux (2 au plus)", kind: "key" },
       { l: "resp", t: "Crée un compte", d: "Mot de passe, ou lien d'invitation (7 jours)" },
       { l: "resp", t: "Choisit les droits", d: "Rôle prêt à l'emploi ou Personnalisé", st: "Aucun · Voir · Gérer" },
       { l: "sys", t: "Applique les règles", d: "Menu filtré, données cloisonnées par église", kind: "sys" },
       { l: "mem", t: "Se connecte", d: "Ne voit que ses modules et son église" },
       { l: "resp", t: "Modifie ou retire", d: "À tout moment, bouton « Droits »" },
     ],
-    notes: [["Rôles", "Responsable · Trésorier · Pasteur (informé) · Lecteur · Personnalisé."], ["Suppression", "Super admin : définitive, en recopiant l'email. Personne ne supprime son propre compte."], ["Journal", "Toutes les actions sont tracées ; journal visible du super admin seul."]] },
+    notes: [["Rôles", "Trésorier général · Pasteur principal · Trésorier (gère l'église) · Pasteur (informé) · Lecteur · Personnalisé."], ["Suppression", "Super admin : définitive, en recopiant l'email. Personne ne supprime son propre compte."], ["Journal", "Toutes les actions sont tracées ; journal visible du super admin seul."]] },
   { k: "Module 4", t: "Dons et offrandes", sub: "Du culte à la caisse, enveloppe par enveloppe, avec comptage à deux.",
     lanes: ["tres", "cpt", "sys"],
     steps: [
@@ -116,10 +128,11 @@ const F = [
       { l: "cpt", t: "Saisit les enveloppes", d: "Nom proposé → montant → Entrée" },
       { l: "sys", t: "Enregistre aussitôt", d: "Fiche donateur créée ou complétée", kind: "sys" },
       { l: "cpt", t: "Compte à deux", d: "Espèces et chèques, écart affiché" },
+      { l: "cpt", t: "Chacun confirme", d: "Depuis son propre compte : nom et heure enregistrés", kind: "key" },
       { l: "tres", t: "Valide la séance", d: "Plus de modification possible", st: "Validée", kind: "key" },
       { l: "sys", t: "Argent en caisse", d: "« À déposer » sur le tableau de bord", kind: "ok" },
     ],
-    notes: [["Saisie", "Téléphone (enveloppe par enveloppe) ou ordinateur (tableur au clavier)."], ["Donateurs", "Historique des dons par personne ; reçus fiscaux si activés."], ["Correction", "Après validation : déverrouillage par un administrateur, tracé."]] },
+    notes: [["Empreinte", "Validation impossible sans 2 confirmations de 2 comptes différents. Montant modifié = confirmations à refaire."], ["Saisie", "Téléphone (enveloppe par enveloppe) ou ordinateur (tableur au clavier)."], ["Correction", "Après validation : déverrouillage par un administrateur, tracé."]] },
   { k: "Module 6", t: "Dépôts bancaires", sub: "La caisse portée à la banque, prouvée par le bordereau puis le relevé.",
     lanes: ["tres", "sys"],
     steps: [
@@ -210,7 +223,7 @@ const F = [
 ];
 
 const NOTIFS = [
-  ["Dépense soumise", ["Trésorier général", "Pasteur (information)"]],
+  ["Dépense soumise", ["Trésoriers généraux", "Pasteur de l'église et pasteur principal (information)"]],
   ["Dépense approuvée ou refusée", ["Trésorier de l'église", "Pasteur (information)"]],
   ["Validation en retard", ["Trésorier général (rappel quotidien)"]],
   ["Demande de remboursement ou besoin reçu", ["Trésorier de l'église"]],
@@ -239,7 +252,7 @@ add(`<p class="kicker"><span>01</span>Architecture</p><h2>Comment l'application 
     <div class="stack"><div class="blk" id="a1"><p class="t">Téléphone</p><p class="d">Application installable</p></div><div class="blk"><p class="t">Ordinateur</p><p class="d">Saisie en tableur, rapports</p></div><div class="blk" style="background:var(--surface)"><p class="t">Liens publics</p><p class="d">Besoins, remboursements, suivi — sans compte</p></div></div>
     <div class="blk dark" id="a2"><p class="d" style="text-transform:uppercase;letter-spacing:.1em;font-size:13px;font-weight:600">Vercel · Next.js</p><p class="t" style="font-size:28px;margin-top:4px">Application web</p>
       <ul><li>Chaque droit vérifié avant chaque action</li><li>Pages rendues côté serveur, en français</li><li>Exports Excel et PDF</li><li>Alertes quotidiennes (07:00)</li></ul></div>
-    <div class="stack" id="a3"><div class="blk acc"><p class="t">Supabase</p><p class="d">Base de données, comptes, fichiers, temps réel</p></div><div class="blk"><p class="t">Base Postgres + règles d'accès</p><p class="d">Chaque église ne voit que ses lignes, par module</p></div><div class="blk"><p class="t">Comptes (Supabase Auth)</p><p class="d">Connexion, invitations, mots de passe</p></div><div class="blk"><p class="t">Fichiers (Storage)</p><p class="d">Justificatifs et logos, privés</p></div><div class="blk soon"><p class="t">Resend · e-mails</p><p class="d">Invitations et notifications par e-mail (à brancher)</p></div></div>
+    <div class="stack" id="a3"><div class="blk acc"><p class="t">Supabase</p><p class="d">Base de données, comptes, fichiers, temps réel</p></div><div class="blk"><p class="t">Base Postgres + règles d'accès</p><p class="d">Chaque église ne voit que ses lignes, par module</p></div><div class="blk"><p class="t">Comptes (Supabase Auth)</p><p class="d">Connexion, invitations, mots de passe</p></div><div class="blk"><p class="t">Fichiers (Storage)</p><p class="d">Justificatifs et logos, privés</p></div><div class="blk soon"><p class="t">Resend · e-mails</p><p class="d">Invitations et notifications · expéditeur « ICC BFC Finance »</p></div></div>
   </div>${foot()}`);
 
 add(`<p class="kicker"><span>02</span>Lire un schéma</p><h2>La légende</h2>

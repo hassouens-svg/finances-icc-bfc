@@ -32,6 +32,8 @@ export const EXPENSE_PAY_METHODS = ["cash", "bank_transfer", "card", "cheque"] a
 export const APPROVER_ROLES = ["general_treasurer", "treasurer", "pastor", "mother_admin"] as const;
 /** Rôle (dans l'équipe de l'église mère) du trésorier général : désigné par le super admin, valide les dépenses de toutes les églises. */
 export const GENERAL_TREASURER_ROLE = "general_treasurer";
+/** Pasteur de l'église mère : voit toutes les églises, est informé de tout, ne valide rien. */
+export const PRINCIPAL_PASTOR_ROLE = "principal_pastor";
 
 export const CR_STATUSES = [
   "draft", "mother_review", "initiated", "sent", "pending", "approved", "rejected", "received_full", "received_partial", "closed",

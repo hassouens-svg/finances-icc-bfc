@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { login, toast, PASSWORD, testPrefix } from "./helpers";
+import { login, toast, PASSWORD, testPrefix, fillChurchAccess } from "./helpers";
 
 const stamp = Date.now().toString(36);
 const respEmail = `resp.${stamp}@example.com`;
@@ -15,9 +15,7 @@ test.describe.serial("droits par module", () => {
     await dlg.getByLabel("Nom de l'église").fill(`ICC Test Droits ${stamp}`);
     await dlg.getByLabel("Ville").fill(`Testville ${stamp}`);
     await dlg.getByLabel("Préfixe des références").fill(testPrefix());
-    await dlg.getByLabel("Nom du responsable").fill("Responsable Test");
-    await dlg.getByLabel("Email de connexion").fill(respEmail);
-    await dlg.getByLabel("Mot de passe").fill(PASSWORD);
+    await fillChurchAccess(dlg, respEmail);
     await dlg.getByRole("button", { name: "Enregistrer" }).click();
     await page.waitForURL(/\/app\/admin\/eglises\/\w+$/);
     await expect(page.getByText("Responsable de l'église").first()).toBeVisible();

@@ -3,14 +3,14 @@ import { z } from "zod";
 import { ID, Query, AppwriteException } from "@/lib/sb/compat";
 import { adminClient, DATABASE_ID } from "@/lib/appwrite/server";
 import { requireContext, assertRegional, assertChurchCreator, assertManage, assertTeam, ForbiddenError } from "../context";
-import { grantAccount, rolesFromForm, setMembership, addGeneralTreasurer, generalTreasurers, MAX_GENERAL_TREASURERS } from "../team";
+import { grantAccount, rolesFromForm, setMembership, addGeneralTreasurer, addMotherRole, generalTreasurers, MAX_GENERAL_TREASURERS } from "../team";
 import { run, UserError, formToObject } from "../action";
 import { insert, patch, audit, permsFor, adminGet, adminList, regionPermissions, revalidateApp } from "../data";
 import { issuePasswordToken, randomToken } from "../tokens";
 import { sendEmail, emailLayout } from "../notify";
 import { saveLogo } from "../logo";
 import { zText, zOptText, zBool, zId, zEmail, zOptCents, zDate, zCents } from "@/lib/zod";
-import { MOTHER_TEAM_ID, REGION, GENERAL_TREASURER_ROLE } from "@/lib/schema";
+import { MOTHER_TEAM_ID, REGION, GENERAL_TREASURER_ROLE, PRINCIPAL_PASTOR_ROLE } from "@/lib/schema";
 import type { ActionResult } from "@/lib/action-types";
 import type { Church } from "@/lib/types";
 
@@ -89,11 +89,16 @@ export async function saveChurchAction(_: ActionResult | null, fd: FormData): Pr
       [`${p}Password`]: z.string({ error: "Choisissez un mot de passe." }).min(10, "Le mot de passe doit faire 10 caractères minimum."),
     });
     type Acc = { name: string; email: string; password: string };
-    const pick = (p: string): Acc => { const o = person(p, p === "access" ? "Le nom du responsable" : "Le nom du trésorier").parse(raw) as Record<string, string>; return { name: o[`${p}Name`]!, email: o[`${p}Email`]!, password: o[`${p}Password`]! }; };
-    // Église mère : 1 ou 2 trésoriers généraux, même rang ; autre église : son responsable
-    const accounts: Acc[] = d.isMother ? [pick("tg1"), ...(String(raw.tg2Email ?? "").trim() ? [pick("tg2")] : [])] : [pick("access")];
-    if (accounts.length === 2 && accounts[0]!.email === accounts[1]!.email) throw new UserError("Les deux trésoriers doivent avoir deux emails différents.");
-    if (d.isMother && (await generalTreasurers()).length + accounts.length > MAX_GENERAL_TREASURERS) throw new UserError(`${MAX_GENERAL_TREASURERS} trésoriers généraux au plus : retirez-en un dans Utilisateurs.`);
+    const pick = (p: string): Acc => { const o = person(p, p === "pastor" ? "Le nom du pasteur" : "Le nom du trésorier").parse(raw) as Record<string, string>; return { name: o[`${p}Name`]!, email: o[`${p}Email`]!, password: o[`${p}Password`]! }; };
+    const filled = (p: string) => !!String(raw[`${p}Email`] ?? "").trim();
+    // Chaque église : son pasteur (voit tout, informé, ne valide rien).
+    // Église mère : 1 ou 2 trésoriers généraux (même rang) ; autre église : son trésorier, facultatif.
+    const pastor = pick("pastor");
+    const treasurers: Acc[] = d.isMother ? [pick("tg1"), ...(filled("tg2") ? [pick("tg2")] : [])] : filled("tr") ? [pick("tr")] : [];
+    const emails = [pastor.email, ...treasurers.map((t) => t.email)];
+    if (new Set(emails).size !== emails.length) throw new UserError("Chaque compte doit avoir son propre email.");
+    if (d.isMother && (await generalTreasurers()).length + treasurers.length > MAX_GENERAL_TREASURERS) throw new UserError(`${MAX_GENERAL_TREASURERS} trésoriers généraux au plus : retirez-en un dans Utilisateurs.`);
+    if (!d.pastorName) d.pastorName = pastor.name;
     if (ctx.allChurches.some((c) => c.refPrefix === d.refPrefix)) throw new UserError(`Le préfixe ${d.refPrefix} est déjà utilisé par une autre église : choisissez-en un autre.`);
     let slug = slugify(d.name) || "eglise";
     if (ctx.allChurches.some((c) => c.slug === slug)) slug = `${slug}-${randomToken(3).toLowerCase()}`;
@@ -113,17 +118,23 @@ export async function saveChurchAction(_: ActionResult | null, fd: FormData): Pr
     if (logo instanceof File && logo.size > 0) await patch("churches", id, { logoFileId: await saveLogo(logo) });
     await audit(ctx, id, "create", "church", id, `Église créée : ${d.name}`, null, d);
     revalidateApp({ ref: true });
-    // Accès de l'église créé en même temps (responsable de l'église ; pour l'église mère : aussi admin de la région)
+    // Comptes créés avec l'église : pasteur (lecture, informé) puis trésorier(s), qui gèrent l'église
     const church = { $id: id, name: d.name, teamId } as Church;
-    for (const a of accounts) {
+    const p = await grantAccount({ email: pastor.email, name: pastor.name, password: pastor.password, church, churchRoles: ["pastor"] });
+    if (d.isMother) await addMotherRole(p.userId, PRINCIPAL_PASTOR_ROLE);
+    await audit(ctx, id, "invite", "user", p.userId, `Accès créé : ${pastor.email} (${d.isMother ? "pasteur principal" : "pasteur"})`);
+    for (const a of treasurers) {
       const r = await grantAccount({ email: a.email, name: a.name, password: a.password, church, churchRoles: ["admin"] });
       if (d.isMother) await addGeneralTreasurer(r.userId);
-      await audit(ctx, id, "invite", "user", r.userId, `Accès de l'église créé : ${a.email}${d.isMother ? " (trésorier général)" : " (responsable)"}`);
+      await audit(ctx, id, "invite", "user", r.userId, `Accès créé : ${a.email} (${d.isMother ? "trésorier général" : "trésorier"})`);
     }
     revalidateApp({ ref: true });
+    const n = treasurers.length;
     return {
       ok: true,
-      message: d.isMother ? `Église mère « ${d.name} » créée avec ${accounts.length === 2 ? "ses 2 trésoriers généraux" : "son trésorier général"}.` : `Église « ${d.name} » et son accès (${accounts[0]!.email}) créés.`,
+      message: d.isMother
+        ? `Église mère « ${d.name} » créée : pasteur et ${n === 2 ? "2 trésoriers généraux" : "trésorier général"}.`
+        : `Église « ${d.name} » créée : pasteur${n ? " et trésorier" : ""}.`,
       redirect: `/app/admin/eglises/${id}`,
     };
   });
@@ -220,7 +231,7 @@ export async function updateMemberRolesAction(_: ActionResult | null, fd: FormDa
       if (d.userId === ctx.user.id && !ctx.isSuperAdmin) throw new UserError("Vous ne pouvez pas retirer votre propre accès église mère.");
       const { teams: t } = adminClient();
       const cur = (await t.listMemberships({ teamId: MOTHER_TEAM_ID, queries: [Query.equal("userId", d.userId), Query.limit(1)] })).memberships[0];
-      const keepTg = cur?.roles.includes(GENERAL_TREASURER_ROLE) ? [GENERAL_TREASURER_ROLE] : [];
+      const keepTg = (cur?.roles ?? []).filter((r) => r === GENERAL_TREASURER_ROLE || r === PRINCIPAL_PASTOR_ROLE);
       await setMembership(MOTHER_TEAM_ID, d.userId, [...(raw.motherAdmin === "on" ? ["admin"] : []), ...keepTg]);
       await audit(ctx, REGION, "update", "membership", d.userId, raw.motherAdmin === "on" ? "Accès église mère accordé" : "Accès église mère retiré");
       revalidateApp({ ref: true });

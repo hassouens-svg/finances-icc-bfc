@@ -122,14 +122,19 @@ export function ChurchDialog({
           <Checkbox name="isMother" label="Église mère régionale (pilote les autres églises)" checked={mother} onChange={(e) => setMother(e.target.checked)} />
         </div>
       )}
-      {!church && (mother ? (
+      {!church && (
         <>
-          <AccountFields key="tg1" prefix="tg1" title="Trésorier général" nameLabel="Nom du trésorier" />
-          <AccountFields key="tg2" prefix="tg2" title="Second trésorier général" nameLabel="Nom du trésorier" required={false} />
+          <AccountFields key={mother ? "pp" : "pa"} prefix="pastor" title={mother ? "Pasteur principal" : "Pasteur"} nameLabel="Nom du pasteur" />
+          {mother ? (
+            <>
+              <AccountFields key="tg1" prefix="tg1" title="Trésorier général" nameLabel="Nom du trésorier" />
+              <AccountFields key="tg2" prefix="tg2" title="Second trésorier général" nameLabel="Nom du trésorier" required={false} />
+            </>
+          ) : <AccountFields key="tr" prefix="tr" title="Trésorier de l'église" nameLabel="Nom du trésorier" required={false} />}
         </>
-      ) : <AccountFields key="access" prefix="access" title="Accès de l'église" nameLabel="Nom du responsable" />)}
+      )}
       <FieldErr name="address" label="Adresse" optional><Input id="address" name="address" defaultValue={church?.address ?? ""} /></FieldErr>
-      <FieldErr name="pastorName" label="Pasteur / responsable" optional><Input id="pastorName" name="pastorName" defaultValue={church?.pastorName ?? ""} /></FieldErr>
+      {church && <FieldErr name="pastorName" label="Pasteur" optional><Input id="pastorName" name="pastorName" defaultValue={church?.pastorName ?? ""} /></FieldErr>}
       <LogoPicker current={church?.logoUrl} />
       <div className="space-y-2.5 rounded-xl bg-surface p-3.5">
         <Checkbox name="allowLocalLists" label="Autoriser cette église à ajouter ses propres catégories et types" defaultChecked={church?.allowLocalLists ?? true} />

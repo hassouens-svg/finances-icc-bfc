@@ -86,3 +86,10 @@ export async function addGeneralTreasurer(userId: string) {
   const cur = (await teams.listMemberships({ teamId: MOTHER_TEAM_ID, queries: [Query.equal("userId", userId), Query.limit(1)] })).memberships[0];
   await setMembership(MOTHER_TEAM_ID, userId, [...(cur?.roles ?? []), GENERAL_TREASURER_ROLE]);
 }
+
+/** Ajoute un rôle dans l'équipe de l'église mère (sans retirer les autres). */
+export async function addMotherRole(userId: string, role: string) {
+  const { teams } = adminClient();
+  const cur = (await teams.listMemberships({ teamId: MOTHER_TEAM_ID, queries: [Query.equal("userId", userId), Query.limit(1)] })).memberships[0];
+  await setMembership(MOTHER_TEAM_ID, userId, [...new Set([...(cur?.roles ?? []), role])]);
+}

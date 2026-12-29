@@ -46,6 +46,7 @@ export default async function UsersPage() {
                     {u.name || u.email}
                     {u.labels?.includes("superadmin") && <Badge tone="done" dot={false}>Super admin</Badge>}
                 {ms.some((m) => m.teamId === "eglise-mere" && m.roles.includes("general_treasurer")) && <Badge tone="progress" dot={false}>Trésorier général</Badge>}
+                {ms.some((m) => m.teamId === "eglise-mere" && m.roles.includes("principal_pastor")) && <Badge tone="neutral" dot={false}>Pasteur principal</Badge>}
                     {!u.status && <Badge tone="negative">Désactivé</Badge>}
                     {pending && <Badge tone="waiting">Invitation en attente</Badge>}
                   </p>
@@ -57,7 +58,7 @@ export default async function UsersPage() {
                 {ms.map((m) => (
                   <div key={m.$id} className="flex flex-wrap items-center gap-2 text-[13px]">
                     <span className="min-w-0 flex-1 truncate font-medium">{m.teamName}</span>
-                    <Badge tone="progress" dot={false} className="h-auto min-h-6 max-w-full whitespace-normal py-0.5">{m.teamId === "eglise-mere" ? [m.roles.includes("admin") || m.roles.includes("owner") ? "Administrateur église mère" : "", m.roles.includes("general_treasurer") ? "Trésorier général" : ""].filter(Boolean).join(" · ") || "Église mère" : accessSummary(m.roles)}</Badge>
+                    <Badge tone="progress" dot={false} className="h-auto min-h-6 max-w-full whitespace-normal py-0.5">{m.teamId === "eglise-mere" ? [m.roles.includes("admin") || m.roles.includes("owner") ? "Administrateur église mère" : "", m.roles.includes("general_treasurer") ? "Trésorier général" : "", m.roles.includes("principal_pastor") ? "Pasteur principal" : ""].filter(Boolean).join(" · ") || "Église mère" : accessSummary(m.roles)}</Badge>
                     <EditAccessDialog teamId={m.teamId} userId={m.userId} roles={m.roles} userName={u.name} churchName={m.teamName} />
                   </div>
                 ))}

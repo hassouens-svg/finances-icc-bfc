@@ -10,9 +10,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const ctx = await requireContext();
   const counts = await getShellCounts(ctx);
   const firstRole = ctx.activeChurch ? ctx.roles[ctx.activeChurch.$id]?.[0] : undefined;
-  const roleLabel = ctx.isSuperAdmin ? ROLE_LABELS.superadmin! : ctx.isMotherAdmin ? ROLE_LABELS.admin! : firstRole ? ROLE_LABELS[firstRole]! : "Membre";
+  const roleLabel = ctx.isSuperAdmin ? ROLE_LABELS.superadmin! : ctx.isGeneralTreasurer ? "Trésorier général" : ctx.isPrincipalPastor ? "Pasteur principal" : ctx.isMotherAdmin ? ROLE_LABELS.admin! : firstRole ? ROLE_LABELS[firstRole]! : "Membre";
   const canAdmin = ctx.isRegional || ctx.churches.some((c) => canManage(ctx, c.$id, "parametres") || canManageTeam(ctx, c.$id));
-  const modules = ctx.isRegional || ctx.isGeneralTreasurer ? null : MODULES.map((m) => m.key).filter((k) => canSeeModule(ctx, k));
+  const modules = ctx.seesAll ? null : MODULES.map((m) => m.key).filter((k) => canSeeModule(ctx, k));
   const canTeam = ctx.isRegional || ctx.churches.some((c) => canManageTeam(ctx, c.$id));
   return (
     <Shell
@@ -20,7 +20,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       churches={ctx.churches.map((c) => ({ id: c.$id, name: c.name, isMother: c.isMother, city: ctx.cities.find((x) => x.$id === c.cityId)?.name, logo: logoUrl(c) }))}
       brandLogo={logoUrl(ctx.motherChurch)}
       view={ctx.view}
-      isRegional={ctx.isRegional || ctx.isGeneralTreasurer}
+      isRegional={ctx.seesAll}
       canAdmin={canAdmin}
       modules={modules}
       canTeam={canTeam}
