@@ -2,10 +2,9 @@
 import { z } from "zod";
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
-import { AppwriteException, Query } from "node-appwrite";
+import { AppwriteException, Query, Auth } from "@/lib/sb/compat";
 import { adminClient } from "@/lib/appwrite/server";
-import { setSessionCookies, clearSessionCookies, decodeIdentity, getCurrentUser } from "../auth";
-import { IDENTITY_COOKIE } from "@/lib/appwrite/server";
+import { setSessionCookies, clearSessionCookies, getCurrentUser, currentAccessToken } from "../auth";
 import { VIEW_COOKIE, getContext } from "../context";
 import { run, UserError } from "../action";
 import { issuePasswordToken, consumePasswordToken } from "../tokens";
@@ -17,12 +16,11 @@ const loginSchema = z.object({ email: z.string().trim().toLowerCase().email("Adr
 export async function loginAction(_: ActionResult | null, fd: FormData): Promise<ActionResult> {
   const res = await run(async () => {
     const { email, password } = loginSchema.parse(Object.fromEntries(fd));
-    const { account } = adminClient();
     try {
-      const s = await account.createEmailPasswordSession({ email, password });
-      await setSessionCookies(s.secret, s.userId, s.$id, s.expire);
+      await setSessionCookies(await Auth.signIn(email, password));
     } catch (e) {
       if (e instanceof AppwriteException && (e.code === 401 || e.code === 400)) throw new UserError("Email ou mot de passe incorrect.");
+      if (e instanceof AppwriteException && e.code === 403) throw new UserError("Ce compte est désactivé.");
       if (e instanceof AppwriteException && e.code === 429) throw new UserError("Trop de tentatives. Patientez quelques minutes.");
       throw e;
     }
@@ -32,13 +30,8 @@ export async function loginAction(_: ActionResult | null, fd: FormData): Promise
 }
 
 export async function logoutAction() {
-  const store = await cookies();
-  const id = decodeIdentity(store.get(IDENTITY_COOKIE)?.value);
-  if (id) {
-    try {
-      await adminClient().users.deleteSession({ userId: id.userId, sessionId: id.sessionId });
-    } catch {}
-  }
+  const token = await currentAccessToken();
+  if (token) await Auth.signOut(token);
   await clearSessionCookies();
   redirect("/");
 }
@@ -78,12 +71,11 @@ export async function setPasswordAction(_: ActionResult | null, fd: FormData): P
   const res = await run(async () => {
     const d = pwdSchema.parse(Object.fromEntries(fd));
     if (!(await consumePasswordToken(d.u, d.t))) throw new UserError("Ce lien n'est plus valide. Demandez-en un nouveau.");
-    const { users, account } = adminClient();
+    const { users } = adminClient();
     await users.updatePassword({ userId: d.u, password: d.password });
     await users.updateEmailVerification({ userId: d.u, emailVerification: true });
     const user = await users.get({ userId: d.u });
-    const s = await account.createEmailPasswordSession({ email: user.email, password: d.password });
-    await setSessionCookies(s.secret, s.userId, s.$id, s.expire);
+    await setSessionCookies(await Auth.signIn(user.email, d.password));
   });
   if (!res.ok) return res;
   redirect("/app");

@@ -4,7 +4,7 @@
  * Les données réelles ne sont jamais touchées.
  */
 import "dotenv/config";
-import { Client, TablesDB, Users, Teams, Storage, Query } from "node-appwrite";
+import { Client, TablesDB, Users, Teams, Storage, Query } from "../src/lib/sb/compat";
 import { DATABASE_ID, TABLES, FILES_BUCKET, REGION } from "../src/lib/schema";
 
 const client = new Client().setEndpoint(process.env.NEXT_PUBLIC_APPWRITE_ENDPOINT!).setProject(process.env.NEXT_PUBLIC_APPWRITE_PROJECT_ID!).setKey(process.env.APPWRITE_API_KEY!);

@@ -1,6 +1,6 @@
 import "server-only";
 import { z } from "zod";
-import { AppwriteException } from "node-appwrite";
+import { AppwriteException } from "@/lib/sb/compat";
 import { isRedirectError } from "next/dist/client/components/redirect-error";
 import type { ActionResult } from "@/lib/action-types";
 import { ForbiddenError } from "./context";

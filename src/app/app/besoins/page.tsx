@@ -1,7 +1,7 @@
 import { NoAccess } from "@/components/no-access";
 import Link from "next/link";
 import { Lightbulb, Link2 } from "lucide-react";
-import { Query } from "node-appwrite";
+import { Query } from "@/lib/sb/compat";
 import { requireContext, churchName, canManage, canSeeModule } from "@/server/context";
 import { listScoped } from "@/server/data";
 import { lookupsFor } from "@/server/lookups";

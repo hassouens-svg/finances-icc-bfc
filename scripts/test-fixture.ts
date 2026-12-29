@@ -4,7 +4,7 @@
  * Réutilise les listes et circuits de validation existants. Suppression : npm run test:fixture:down
  */
 import "dotenv/config";
-import { Client, TablesDB, Users, Teams, Storage, ID, Query, AppwriteException } from "node-appwrite";
+import { Client, TablesDB, Users, Teams, Storage, ID, Query, AppwriteException } from "../src/lib/sb/compat";
 import { existsSync, readFileSync } from "node:fs";
 import { randomBytes } from "node:crypto";
 import { DATABASE_ID, TABLES, MOTHER_TEAM_ID, REGION, FILES_BUCKET } from "../src/lib/schema";

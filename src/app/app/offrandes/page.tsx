@@ -1,7 +1,7 @@
 import { NoAccess } from "@/components/no-access";
 import Link from "next/link";
 import { HandCoins, Plus, Wallet, Banknote, ScrollText } from "lucide-react";
-import { Query } from "node-appwrite";
+import { Query } from "@/lib/sb/compat";
 import { requireContext, canManage, churchName, canSeeModule } from "@/server/context";
 import { listScoped } from "@/server/data";
 import { periodFrom, type PeriodParams } from "@/server/period";

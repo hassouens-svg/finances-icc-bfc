@@ -1,5 +1,5 @@
 import "server-only";
-import { Query } from "node-appwrite";
+import { Query } from "@/lib/sb/compat";
 import { adminClient } from "@/lib/appwrite/server";
 import { DATABASE_ID, TABLES, FILES_BUCKET, MOTHER_TEAM_ID } from "@/lib/schema";
 

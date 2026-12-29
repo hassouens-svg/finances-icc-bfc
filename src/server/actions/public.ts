@@ -1,6 +1,6 @@
 "use server";
 import { z } from "zod";
-import { Query } from "node-appwrite";
+import { Query } from "@/lib/sb/compat";
 import { run, UserError, formToObject } from "../action";
 import { insert, patch, audit, recordStatus, churchReference, adminList, adminGet, churchById } from "../data";
 import { saveFiles } from "../files";

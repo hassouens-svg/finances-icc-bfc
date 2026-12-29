@@ -1,5 +1,5 @@
 import { NoAccess } from "@/components/no-access";
-import { Query } from "node-appwrite";
+import { Query } from "@/lib/sb/compat";
 import { BookCheck } from "lucide-react";
 import { requireContext, canManage, pickChurch, canSeeModule } from "@/server/context";
 import { listScoped } from "@/server/data";

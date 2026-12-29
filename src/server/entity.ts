@@ -1,5 +1,5 @@
 import "server-only";
-import { Query } from "node-appwrite";
+import { Query } from "@/lib/sb/compat";
 import { adminList } from "./data";
 import type { Attachment, Comment, StatusHistory } from "@/lib/types";
 import type { TimelineItem } from "@/components/ui/timeline";

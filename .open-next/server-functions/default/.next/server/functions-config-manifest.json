@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "functions": {
+    "/api/cron": {},
+    "/api/files/[id]": {},
+    "/api/export": {},
+    "/api/receipt/[id]": {},
+    "/api/logo/[id]": {},
+    "/app/import": {
+      "maxDuration": 60
+    }
+  }
+}

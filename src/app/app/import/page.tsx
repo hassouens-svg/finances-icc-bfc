@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Query } from "node-appwrite";
+import { Query } from "@/lib/sb/compat";
 import { FileUp, HandCoins, Receipt } from "lucide-react";
 import { requireContext, canManage } from "@/server/context";
 import { getLookups } from "@/server/lookups";

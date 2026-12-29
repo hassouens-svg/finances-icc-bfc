@@ -1,6 +1,6 @@
 import "server-only";
 import { cache } from "react";
-import { Query } from "node-appwrite";
+import { Query } from "@/lib/sb/compat";
 import { listScoped } from "./data";
 import { getLookups } from "./lookups";
 import { computeBalances } from "@/lib/finance";

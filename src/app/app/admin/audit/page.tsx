@@ -1,4 +1,4 @@
-import { Query } from "node-appwrite";
+import { Query } from "@/lib/sb/compat";
 import { requireContext } from "@/server/context";
 import { NoAccess } from "@/components/no-access";
 import { listScoped, adminList } from "@/server/data";

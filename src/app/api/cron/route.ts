@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { Query } from "node-appwrite";
+import { Query } from "@/lib/sb/compat";
 import { adminList, churchById } from "@/server/data";
 import { notifyUsers, usersWithRoles, emailUsers, emailLayout, appUrl, approversFor } from "@/server/notify";
 import { getSettings } from "@/server/lookups";

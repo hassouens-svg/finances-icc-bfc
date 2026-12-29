@@ -6,7 +6,7 @@
  * Usage : npm run reset -- --confirm
  */
 import "dotenv/config";
-import { Client, TablesDB, Users, Teams, Storage, ID, Query } from "node-appwrite";
+import { Client, TablesDB, Users, Teams, Storage, ID, Query } from "../src/lib/sb/compat";
 import { DATABASE_ID, TABLES, MOTHER_TEAM_ID, REGION, FILES_BUCKET } from "../src/lib/schema";
 import { regionPermissions } from "../src/lib/perms";
 
@@ -39,12 +39,9 @@ async function wipe() {
   }
   const tl = await teams.list({ queries: [Query.limit(100)] });
   for (const t of tl.teams) if (t.$id.startsWith("church-")) await teams.delete({ teamId: t.$id });
-  try {
-    const m = await teams.listMemberships({ teamId: MOTHER_TEAM_ID, queries: [Query.limit(100)] });
-    for (const x of m.memberships) await teams.deleteMembership({ teamId: MOTHER_TEAM_ID, membershipId: x.$id });
-  } catch {
-    await teams.create({ teamId: MOTHER_TEAM_ID, name: "Église mère — administration", roles: ["admin"] });
-  }
+  try { await teams.get({ teamId: MOTHER_TEAM_ID }); } catch { await teams.create({ teamId: MOTHER_TEAM_ID, name: "Église mère — administration", roles: ["admin"] }); }
+  const m = await teams.listMemberships({ teamId: MOTHER_TEAM_ID, queries: [Query.limit(100)] });
+  for (const x of m.memberships) await teams.deleteMembership({ teamId: MOTHER_TEAM_ID, membershipId: x.$id });
   const kept: string[] = [];
   for (;;) {
     const ul = await users.list({ queries: [Query.limit(100)] });

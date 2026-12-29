@@ -1,31 +1,8 @@
 import "server-only";
 import { cache } from "react";
 import { cookies } from "next/headers";
-import { createHmac, timingSafeEqual } from "node:crypto";
-import { adminClient, SESSION_COOKIE, IDENTITY_COOKIE, type AppwriteUser } from "@/lib/appwrite/server";
-
-function sign(value: string) {
-  const secret = process.env.SESSION_SECRET;
-  if (!secret || secret.length < 16) throw new Error("SESSION_SECRET manquant ou trop court");
-  return createHmac("sha256", secret).update(value).digest("base64url");
-}
-
-export function encodeIdentity(userId: string, sessionId: string) {
-  const v = `${userId}.${sessionId}`;
-  return `${v}.${sign(v)}`;
-}
-
-export function decodeIdentity(token: string | undefined): { userId: string; sessionId: string } | null {
-  if (!token) return null;
-  const parts = token.split(".");
-  if (parts.length !== 3) return null;
-  const [userId, sessionId, sig] = parts as [string, string, string];
-  const expected = sign(`${userId}.${sessionId}`);
-  const a = Buffer.from(sig);
-  const b = Buffer.from(expected);
-  if (a.length !== b.length || !timingSafeEqual(a, b)) return null;
-  return { userId, sessionId };
-}
+import { SESSION_COOKIE, REFRESH_COOKIE, IDENTITY_COOKIE, type AppwriteUser } from "@/lib/appwrite/server";
+import { Users, verifyAccessToken, type AuthSession } from "@/lib/sb/compat";
 
 const cookieOpts = {
   httpOnly: true,
@@ -33,35 +10,41 @@ const cookieOpts = {
   sameSite: "lax" as const,
   path: "/",
 };
+const LONG = 60 * 60 * 24 * 30; // 30 jours : le jeton de renouvellement garde la session ouverte
 
-export async function setSessionCookies(secret: string, userId: string, sessionId: string, expire: string) {
+/** Enregistre la session Supabase (jeton d'accès + jeton de renouvellement). */
+export async function setSessionCookies(s: AuthSession) {
   const store = await cookies();
-  const expires = new Date(expire);
-  store.set(SESSION_COOKIE, secret, { ...cookieOpts, expires });
-  store.set(IDENTITY_COOKIE, encodeIdentity(userId, sessionId), { ...cookieOpts, expires });
+  store.set(SESSION_COOKIE, s.access_token, { ...cookieOpts, maxAge: LONG });
+  store.set(REFRESH_COOKIE, s.refresh_token, { ...cookieOpts, maxAge: LONG });
+  store.delete(IDENTITY_COOKIE);
 }
 
 export async function clearSessionCookies() {
   const store = await cookies();
   store.delete(SESSION_COOKIE);
+  store.delete(REFRESH_COOKIE);
   store.delete(IDENTITY_COOKIE);
 }
 
+/** Jeton d'accès de la session courante (pour le temps réel). */
+export async function currentAccessToken() {
+  return (await cookies()).get(SESSION_COOKIE)?.value ?? null;
+}
+
 /**
- * Utilisateur courant. L'identité est signée côté serveur puis la session est vérifiée auprès d'Appwrite
- * (existence et expiration) à chaque requête — une session révoquée dans Appwrite déconnecte immédiatement.
+ * Utilisateur courant : la signature du jeton d'accès est vérifiée avec les clés publiques du projet, puis le compte
+ * est relu (un compte supprimé ou suspendu est déconnecté). Le middleware renouvelle le jeton avant expiration.
  */
 export const getCurrentUser = cache(async (): Promise<AppwriteUser | null> => {
-  const store = await cookies();
-  const id = decodeIdentity(store.get(IDENTITY_COOKIE)?.value);
-  if (!id || !store.get(SESSION_COOKIE)?.value) return null;
-  const { users } = adminClient();
+  const token = (await cookies()).get(SESSION_COOKIE)?.value;
+  if (!token) return null;
+  const claims = await verifyAccessToken(token);
+  if (!claims) return null;
   try {
-    const [user, sessions] = await Promise.all([users.get({ userId: id.userId }), users.listSessions({ userId: id.userId })]);
-    const s = sessions.sessions.find((x) => x.$id === id.sessionId);
-    if (!s || new Date(s.expire).getTime() < Date.now() || !user.status) return null;
-    return user;
+    const u = await new Users().get({ userId: claims.sub });
+    return u.status ? u : null; // compte suspendu → plus d'accès
   } catch {
-    return null;
+    return null; // compte supprimé
   }
 });

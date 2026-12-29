@@ -1,6 +1,6 @@
 import QRCode from "qrcode";
 import { Link2 } from "lucide-react";
-import { Query } from "node-appwrite";
+import { Query } from "@/lib/sb/compat";
 import { requireContext, pickChurch } from "@/server/context";
 import { adminList } from "@/server/data";
 import { PageHeader } from "@/components/ui/page-header";

@@ -1,5 +1,5 @@
 import "server-only";
-import { Query } from "node-appwrite";
+import { Query } from "@/lib/sb/compat";
 import { adminClient } from "@/lib/appwrite/server";
 import { adminList } from "./data";
 import type { BankAccount, Church, Department, PublicLink } from "@/lib/types";

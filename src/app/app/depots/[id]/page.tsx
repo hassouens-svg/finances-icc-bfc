@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Query } from "node-appwrite";
+import { Query } from "@/lib/sb/compat";
 import { requireContext, canManage, churchName } from "@/server/context";
 import { getScoped, listScoped } from "@/server/data";
 import { getTimeline, getAttachments } from "@/server/entity";

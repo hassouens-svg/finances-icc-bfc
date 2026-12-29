@@ -1,5 +1,5 @@
 import { notFound, redirect } from "next/navigation";
-import { Query } from "node-appwrite";
+import { Query } from "@/lib/sb/compat";
 import { requireContext, canManage, churchName } from "@/server/context";
 import { getScoped, listScoped } from "@/server/data";
 import { PageHeader } from "@/components/ui/page-header";

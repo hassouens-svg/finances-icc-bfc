@@ -1,5 +1,5 @@
 import "server-only";
-import { Query } from "node-appwrite";
+import { Query } from "@/lib/sb/compat";
 import { canManage, type AppContext } from "@/server/context";
 import { getLookups } from "@/server/lookups";
 import { listScoped } from "@/server/data";

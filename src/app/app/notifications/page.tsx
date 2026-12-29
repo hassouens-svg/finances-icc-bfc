@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Query } from "node-appwrite";
+import { Query } from "@/lib/sb/compat";
 import { Bell } from "lucide-react";
 import { requireContext } from "@/server/context";
 import { adminList } from "@/server/data";

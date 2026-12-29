@@ -37,7 +37,7 @@ export async function parseSpreadsheetAction(fd: FormData): Promise<ParseResult>
 // Enregistrement des imports (par lots de quelques centaines de lignes)
 // ======================================================================
 import { z } from "zod";
-import { ID, Query } from "node-appwrite";
+import { ID, Query } from "@/lib/sb/compat";
 import { adminClient, DATABASE_ID } from "@/lib/appwrite/server";
 import { assertManage, ForbiddenError } from "../context";
 import { insert, patch, remove, audit, adminList, permsFor, churchReference, reserveReferences, revalidateApp, churchById } from "../data";

@@ -1,4 +1,4 @@
-import { Query } from "node-appwrite";
+import { Query } from "@/lib/sb/compat";
 import { requireContext, assertRegional } from "@/server/context";
 import { adminClient } from "@/lib/appwrite/server";
 import { MOTHER_TEAM_ID } from "@/lib/schema";

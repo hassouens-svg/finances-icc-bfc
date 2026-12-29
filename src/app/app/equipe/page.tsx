@@ -19,7 +19,8 @@ export default async function TeamPage({ searchParams }: { searchParams: Promise
   const req = (await searchParams).church;
   const church = allowed.find((c) => c.$id === req) ?? allowed.find((c) => c.$id === ctx.view) ?? allowed[0];
   if (!church) return <EmptyState icon={<Users />} title="Réservé au responsable de l'église" description="Demandez au responsable de votre église de modifier vos accès." />;
-  const daughters = ctx.isRegional ? ctx.allChurches.filter((c) => !c.isMother) : [];
+  const creator = ctx.isRegional || ctx.isGeneralTreasurer;
+  const daughters = creator ? ctx.allChurches.filter((c) => !c.isMother) : [];
   const [setup, ...setups] = await churchSetup([church, ...daughters]);
   return (
     <>
@@ -28,7 +29,7 @@ export default async function TeamPage({ searchParams }: { searchParams: Promise
       <div className="space-y-5">
         {canManage(ctx, church.$id, "parametres") && setup!.done < setup!.total && <ChurchSteps s={setup!} canInvite />}
         <TeamCard ctx={ctx} church={church} />
-        {ctx.isRegional && (
+        {creator && (
           // Église mère : elle crée et pilote ses églises rattachées depuis son propre compte
           <Card>
             <CardHeader title="Églises rattachées" description="Créez une église avec ses accès, puis suivez sa mise en place."

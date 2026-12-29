@@ -1,6 +1,6 @@
 "use server";
 import { z } from "zod";
-import { Query } from "node-appwrite";
+import { Query } from "@/lib/sb/compat";
 import { requireContext, assertManage, ForbiddenError } from "../context";
 import { run, UserError } from "../action";
 import { insert, remove, audit, adminList, revalidateApp } from "../data";

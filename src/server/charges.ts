@@ -1,5 +1,5 @@
 import "server-only";
-import { Query } from "node-appwrite";
+import { Query } from "@/lib/sb/compat";
 import { listScoped } from "./data";
 import { getBalances } from "./treasury";
 import { coverCharges, monthlyAmount, runwayMonths } from "@/lib/charges";

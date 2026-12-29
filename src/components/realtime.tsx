@@ -1,7 +1,7 @@
 "use client";
 import { useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { Client } from "appwrite";
+import { createClient } from "@supabase/supabase-js";
 import { realtimeJwtAction } from "@/server/actions/realtime";
 
 const QUIET_MS = 4000;
@@ -10,8 +10,8 @@ const QUIET_MS = 4000;
 const MIN_GAP_MS = 60_000;
 
 /**
- * Rafraîchit l'écran quand une ligne change dans Appwrite (ajout d'une dépense par un collègue, nouvelle demande publique…).
- * Appwrite n'envoie que les événements des lignes que l'utilisateur a le droit de lire.
+ * Rafraîchit l'écran quand une ligne change dans la base (ajout d'une dépense par un collègue, nouvelle demande publique…).
+ * Supabase n'envoie que les événements des lignes que l'utilisateur a le droit de lire (RLS).
  * Le rafraîchissement attend que l'utilisateur n'interagisse plus (clic, saisie, navigation) pour ne jamais l'interrompre.
  */
 export function RealtimeRefresher() {
@@ -43,8 +43,11 @@ export function RealtimeRefresher() {
     (async () => {
       const jwt = await realtimeJwtAction().catch(() => null);
       if (!jwt || stopped) return;
-      const client = new Client().setEndpoint(process.env.NEXT_PUBLIC_APPWRITE_ENDPOINT!).setProject(process.env.NEXT_PUBLIC_APPWRITE_PROJECT_ID!).setJWT(jwt);
-      unsub = client.subscribe(["rows", "documents"], () => { if (!timer) schedule(1500); });
+      const sb = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, { auth: { persistSession: false, autoRefreshToken: false } });
+      await sb.realtime.setAuth(jwt);
+      // Les règles de la base (RLS) ne transmettent que les lignes que la personne a le droit de lire
+      const ch = sb.channel("icc-app").on("postgres_changes", { event: "*", schema: "public" }, () => { if (!timer) schedule(1500); }).subscribe();
+      unsub = () => { void sb.removeChannel(ch); };
     })();
     return () => {
       stopped = true;

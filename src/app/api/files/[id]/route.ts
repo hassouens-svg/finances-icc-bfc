@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { Query } from "node-appwrite";
+import { Query } from "@/lib/sb/compat";
 import { getContext, canRead } from "@/server/context";
 import { adminClient } from "@/lib/appwrite/server";
 import { adminList } from "@/server/data";

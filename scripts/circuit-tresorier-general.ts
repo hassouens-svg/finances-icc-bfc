@@ -4,7 +4,7 @@
  * Idempotent. Usage : npm run circuit:tresorier-general
  */
 import "dotenv/config";
-import { Client, TablesDB, Query, ID } from "node-appwrite";
+import { Client, TablesDB, Query, ID } from "../src/lib/sb/compat";
 import { DATABASE_ID, REGION } from "../src/lib/schema";
 import { regionPermissions } from "../src/lib/perms";
 

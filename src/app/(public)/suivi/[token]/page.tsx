@@ -1,4 +1,4 @@
-import { Query } from "node-appwrite";
+import { Query } from "@/lib/sb/compat";
 import { CheckCircle2, SearchX } from "lucide-react";
 import { adminList, adminGet } from "@/server/data";
 import { getTimeline, getAttachments } from "@/server/entity";

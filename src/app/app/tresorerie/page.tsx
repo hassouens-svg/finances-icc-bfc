@@ -1,5 +1,5 @@
 import { NoAccess } from "@/components/no-access";
-import { Query } from "node-appwrite";
+import { Query } from "@/lib/sb/compat";
 import { Wallet, Landmark, PiggyBank, Lock, Unlock, TrendingDown } from "lucide-react";
 import { requireContext, canManage, churchName, pickChurch, canSeeModule } from "@/server/context";
 import { listScoped, adminList } from "@/server/data";

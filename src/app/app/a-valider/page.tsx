@@ -1,6 +1,6 @@
 import { NoAccess } from "@/components/no-access";
 import Link from "next/link";
-import { Query } from "node-appwrite";
+import { Query } from "@/lib/sb/compat";
 import { CheckCheck, Paperclip } from "lucide-react";
 import { requireContext, canApproveAs, churchName, canSeeModule } from "@/server/context";
 import { listScoped } from "@/server/data";

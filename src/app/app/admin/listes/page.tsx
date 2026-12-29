@@ -1,4 +1,4 @@
-import { Query } from "node-appwrite";
+import { Query } from "@/lib/sb/compat";
 import { requireContext, pickChurch } from "@/server/context";
 import { adminList } from "@/server/data";
 import { REGION } from "@/lib/schema";

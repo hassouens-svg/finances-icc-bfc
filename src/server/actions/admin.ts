@@ -1,8 +1,8 @@
 "use server";
 import { z } from "zod";
-import { ID, Query, AppwriteException } from "node-appwrite";
+import { ID, Query, AppwriteException } from "@/lib/sb/compat";
 import { adminClient, DATABASE_ID } from "@/lib/appwrite/server";
-import { requireContext, assertRegional, assertManage, assertTeam, ForbiddenError } from "../context";
+import { requireContext, assertRegional, assertChurchCreator, assertManage, assertTeam, ForbiddenError } from "../context";
 import { grantAccount, rolesFromForm, setMembership } from "../team";
 import { run, UserError, formToObject } from "../action";
 import { insert, patch, audit, permsFor, adminGet, adminList, regionPermissions, revalidateApp } from "../data";
@@ -21,7 +21,7 @@ const slugify = (s: string) =>
 export async function saveCityAction(_: ActionResult | null, fd: FormData): Promise<ActionResult> {
   return run(async () => {
     const ctx = await requireContext();
-    assertRegional(ctx);
+    assertChurchCreator(ctx);
     const d = z.object({ id: zId(), name: zText("Le nom de la ville", 120), region: zOptText(120) }).parse(formToObject(fd));
     const { db } = adminClient();
     if (d.id) {
@@ -50,7 +50,7 @@ const churchSchema = z.object({
 export async function saveChurchAction(_: ActionResult | null, fd: FormData): Promise<ActionResult> {
   return run(async () => {
     const ctx = await requireContext();
-    assertRegional(ctx);
+    assertChurchCreator(ctx);
     const d = churchSchema.parse(formToObject(fd));
     if (d.isMother && !ctx.isSuperAdmin) throw new ForbiddenError("Seul le super administrateur peut désigner l'église mère.");
     const { db, teams } = adminClient();

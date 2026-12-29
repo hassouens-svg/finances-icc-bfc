@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { Query } from "node-appwrite";
-import { requireContext, assertRegional } from "@/server/context";
+import { Query } from "@/lib/sb/compat";
+import { requireContext, assertChurchCreator } from "@/server/context";
 import { adminClient } from "@/lib/appwrite/server";
 import { PageHeader } from "@/components/ui/page-header";
 import { Card, CardHeader, CardBody } from "@/components/ui/card";
@@ -20,7 +20,7 @@ import { ChurchSteps } from "@/components/admin/church-steps";
 export default async function ChurchDetail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const ctx = await requireContext();
-  assertRegional(ctx);
+  assertChurchCreator(ctx);
   const c = ctx.allChurches.find((x) => x.$id === id);
   if (!c) notFound();
   const { teams } = adminClient();

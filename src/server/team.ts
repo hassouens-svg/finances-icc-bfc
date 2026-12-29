@@ -1,5 +1,5 @@
 import "server-only";
-import { ID, Query } from "node-appwrite";
+import { ID, Query } from "@/lib/sb/compat";
 import { adminClient } from "@/lib/appwrite/server";
 import { MOTHER_TEAM_ID } from "@/lib/schema";
 import { MODULES, rolesFor, ALLOWED_ROLE, type Level, type ModuleKey, type Preset } from "@/lib/access";

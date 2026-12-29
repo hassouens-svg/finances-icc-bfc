@@ -1,4 +1,4 @@
-import { Permission, Role } from "node-appwrite";
+import { Permission, Role } from "@/lib/sb/compat";
 import { MOTHER_TEAM_ID } from "./schema";
 import { roleEdit, roleView, type ModuleKey } from "./access";
 

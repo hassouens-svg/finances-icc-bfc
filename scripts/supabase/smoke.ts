@@ -1,0 +1,33 @@
+/** Test rapide de la couche de compatibilité sur Supabase (crée puis supprime des données de test). */
+import { TablesDB, Users, Teams, Storage, Query, ID } from "../../src/lib/sb/compat";
+const db = new TablesDB(), users = new Users(), teams = new Teams(), storage = new Storage();
+const ok = (m: string) => console.log("✓", m);
+(async () => {
+  const cid = ID.unique();
+  await db.createRow({ tableId: "cities", rowId: cid, data: { name: "Smoke (TEST)", region: "BFC" } });
+  const l = await db.listRows({ tableId: "cities", queries: [Query.equal("name", "Smoke (TEST)"), Query.limit(5)] });
+  if (l.total !== 1 || l.rows[0]!.$id !== cid) throw new Error("listRows"); ok("créer / lister une ligne");
+  const u1 = await db.updateRow({ tableId: "cities", rowId: cid, data: { region: "Test" } });
+  if (u1.region !== "Test" || !u1.$updatedAt) throw new Error("updateRow"); ok("modifier");
+  const g = await db.getRow({ tableId: "cities", rowId: cid }); if (g.name !== "Smoke (TEST)") throw new Error("getRow"); ok("lire une ligne");
+  try { await db.getRow({ tableId: "cities", rowId: "absent" }); throw new Error("404 attendu"); } catch (e) { if ((e as { code?: number }).code !== 404) throw e; } ok("ligne absente → 404");
+  await db.createRows({ tableId: "counters", rows: [{ $id: `smoke-${cid}`, key: `SMK-${cid}`, value: 0 }] });
+  const inc = await db.incrementRowColumn({ tableId: "counters", rowId: `smoke-${cid}`, column: "value", value: 3 });
+  if (inc.value !== 3) throw new Error("increment " + JSON.stringify(inc)); ok("incrément atomique");
+  await db.deleteRow({ tableId: "counters", rowId: `smoke-${cid}` });
+  await db.deleteRow({ tableId: "cities", rowId: cid }); ok("supprimer");
+  const u = await users.create({ userId: ID.unique(), email: `smoke.${cid}@example.com`, password: "Smoke-Test-2026!", name: "Smoke Test" });
+  await users.updateLabels({ userId: u.$id, labels: ["superadmin"] });
+  const found = await users.list({ queries: [Query.equal("email", `smoke.${cid}@example.com`), Query.limit(1)] });
+  if (found.users[0]?.labels[0] !== "superadmin") throw new Error("users"); ok("compte + étiquette super admin");
+  await teams.create({ teamId: `smoke-${cid}`, name: "Smoke" });
+  await teams.createMembership({ teamId: `smoke-${cid}`, userId: u.$id, roles: ["treasurer"] });
+  const ms = await users.listMemberships({ userId: u.$id });
+  if (ms.memberships[0]?.roles[0] !== "treasurer" || ms.memberships[0]?.userEmail !== `smoke.${cid}@example.com`) throw new Error("memberships"); ok("équipe + rôle");
+  const f = await storage.createFile({ bucketId: "justificatifs", fileId: ID.unique(), file: new File([new TextEncoder().encode("bonjour")], "t.txt", { type: "text/plain" }) });
+  const back = new TextDecoder().decode(await storage.getFileView({ bucketId: "justificatifs", fileId: f.$id }));
+  if (back !== "bonjour") throw new Error("storage"); ok("fichier envoyé et relu");
+  await storage.deleteFile({ bucketId: "justificatifs", fileId: f.$id });
+  await teams.delete({ teamId: `smoke-${cid}` });
+  await users.delete({ userId: u.$id }); ok("nettoyage");
+})().catch((e) => { console.error("✗", e?.message ?? e, e?.response?.slice?.(0, 300) ?? ""); process.exit(1); });

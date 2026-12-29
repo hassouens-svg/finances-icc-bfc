@@ -1,5 +1,5 @@
 import "server-only";
-import { ID } from "node-appwrite";
+import { ID } from "@/lib/sb/compat";
 import { adminClient } from "@/lib/appwrite/server";
 import { churchPermissions } from "@/lib/perms";
 import { ENTITY_MODULE } from "@/lib/access";

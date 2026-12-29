@@ -1,5 +1,5 @@
 import { Landmark } from "lucide-react";
-import { Query } from "node-appwrite";
+import { Query } from "@/lib/sb/compat";
 import { requireContext, pickChurch } from "@/server/context";
 import { adminList } from "@/server/data";
 import { PageHeader } from "@/components/ui/page-header";

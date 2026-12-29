@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { Query } from "node-appwrite";
+import { Query } from "@/lib/sb/compat";
 import { Document, Page, Text, View, StyleSheet, renderToBuffer } from "@react-pdf/renderer";
 import { getContext, canManage } from "@/server/context";
 import { adminGet, adminList, audit } from "@/server/data";

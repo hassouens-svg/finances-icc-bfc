@@ -1,5 +1,5 @@
 import "server-only";
-import { ID, Query } from "node-appwrite";
+import { ID, Query } from "@/lib/sb/compat";
 import { adminClient, DATABASE_ID } from "@/lib/appwrite/server";
 import { adminGet, adminList, permsFor } from "./data";
 import { movementsForDeposit, depositAdjustment, type Movement } from "@/lib/finance";

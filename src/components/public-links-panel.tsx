@@ -1,5 +1,5 @@
 import QRCode from "qrcode";
-import { Query } from "node-appwrite";
+import { Query } from "@/lib/sb/compat";
 import { Link2, QrCode } from "lucide-react";
 import { canManage, type AppContext } from "@/server/context";
 import { adminList } from "@/server/data";

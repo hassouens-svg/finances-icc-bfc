@@ -1,4 +1,4 @@
-import { Query } from "node-appwrite";
+import { Query } from "@/lib/sb/compat";
 import { Link2Off } from "lucide-react";
 import { adminList, adminGet } from "@/server/data";
 import { EmptyState } from "@/components/ui/empty-state";

@@ -129,7 +129,7 @@ export function canRead(ctx: AppContext, churchId: string, module?: ModuleKey) {
 }
 /** Responsable de l'église : gère l'équipe et les droits de chacun. */
 export function canManageTeam(ctx: AppContext, churchId: string) {
-  return ctx.isRegional || !!ctx.access[churchId]?.admin;
+  return ctx.isRegional || ctx.isGeneralTreasurer || !!ctx.access[churchId]?.admin;
 }
 /** Le module est-il visible dans au moins une église de la vue courante ? */
 export function canSeeModule(ctx: AppContext, module: ModuleKey) {
@@ -158,6 +158,13 @@ export function assertRead(ctx: AppContext, churchId: string, module?: ModuleKey
 }
 export function assertTeam(ctx: AppContext, churchId: string) {
   if (!canManageTeam(ctx, churchId)) throw new ForbiddenError("Seul le responsable de l'église peut gérer son équipe.");
+}
+/** Créer et gérer les églises : super admin, église mère et trésorier général. */
+export function canCreateChurches(ctx: AppContext) {
+  return ctx.isRegional || ctx.isGeneralTreasurer;
+}
+export function assertChurchCreator(ctx: AppContext) {
+  if (!canCreateChurches(ctx)) throw new ForbiddenError("Réservé à l'église mère et au trésorier général.");
 }
 export function assertRegional(ctx: AppContext) {
   if (!ctx.isRegional) throw new ForbiddenError("Réservé à l'église mère.");

@@ -1,5 +1,5 @@
 import "server-only";
-import { Query } from "node-appwrite";
+import { Query } from "@/lib/sb/compat";
 import { listScoped } from "./data";
 import { churchName, type AppContext } from "./context";
 import { resolvePeriod, previousPeriod, type Period } from "@/lib/period";

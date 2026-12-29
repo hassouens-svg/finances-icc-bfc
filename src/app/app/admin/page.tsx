@@ -8,7 +8,7 @@ export const metadata = { title: "Administration" };
 export default async function AdminHome() {
   const ctx = await requireContext();
   const tiles = [
-    { href: "/app/admin/eglises", icon: Building2, title: "Villes & églises", desc: "Créer les églises, désigner l'église mère", regional: true },
+    { href: "/app/admin/eglises", icon: Building2, title: "Villes & églises", desc: "Créer les églises, désigner l'église mère", creator: true },
     { href: "/app/admin/utilisateurs", icon: Users, title: "Utilisateurs", desc: "Tous les comptes et leurs droits", regional: true },
     { href: "/app/equipe", icon: Users, title: "Mon équipe", desc: "Comptes de l'église et droits de chacun", team: true },
     { href: "/app/admin/departements", icon: Network, title: "Départements", desc: "Louange, accueil, jeunesse… et budgets" },
@@ -19,7 +19,7 @@ export default async function AdminHome() {
     { href: "/app/admin/parametres", icon: Bell, title: "Alertes & paramètres", desc: "Seuils de caisse, délais, reçus fiscaux", regional: true },
     { href: "/app/admin/audit", icon: ScrollText, title: "Journal d'audit", desc: "Qui a fait quoi, quand (super admin)", superOnly: true },
     { href: "/app/rapports", icon: Download, title: "Export & sauvegarde", desc: "Export complet Excel d'une église" },
-  ].filter((t) => !(t as { superOnly?: boolean }).superOnly || ctx.isSuperAdmin).filter((t) => (t as { regional?: boolean }).regional ? ctx.isRegional : (t as { team?: boolean }).team ? ctx.isRegional || ctx.churches.some((c) => canManageTeam(ctx, c.$id)) : ctx.isRegional || ctx.churches.some((c) => canManage(ctx, c.$id, "parametres")));
+  ].filter((t) => !(t as { superOnly?: boolean }).superOnly || ctx.isSuperAdmin).filter((t) => !(t as { creator?: boolean }).creator || ctx.isRegional || ctx.isGeneralTreasurer).filter((t) => (t as { regional?: boolean }).regional ? ctx.isRegional : (t as { team?: boolean }).team ? ctx.isRegional || ctx.churches.some((c) => canManageTeam(ctx, c.$id)) : ctx.isRegional || ctx.churches.some((c) => canManage(ctx, c.$id, "parametres")));
   return (
     <>
       <PageHeader title="Administration" description="Tout est configurable : rien n'est figé dans l'application." />

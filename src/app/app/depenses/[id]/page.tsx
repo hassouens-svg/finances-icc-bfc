@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Query } from "node-appwrite";
+import { Query } from "@/lib/sb/compat";
 import { Pencil, Send, ShieldCheck, Lock, Check, X, Circle } from "lucide-react";
 import { requireContext, canManage, canApproveAs, churchName } from "@/server/context";
 import { getScoped, listScoped } from "@/server/data";

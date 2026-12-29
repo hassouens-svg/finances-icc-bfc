@@ -84,7 +84,7 @@ export async function markNotificationsReadAction(): Promise<ActionResult> {
   return run(async () => {
     const ctx = await requireContext();
     const { adminList } = await import("../data");
-    const { Query } = await import("node-appwrite");
+    const { Query } = await import("@/lib/sb/compat");
     const rows = await adminList("notifications", [Query.equal("userId", ctx.user.id), Query.isNull("readAt")]);
     const now = new Date().toISOString();
     for (const r of rows) await patch("notifications", r.$id, { readAt: now });

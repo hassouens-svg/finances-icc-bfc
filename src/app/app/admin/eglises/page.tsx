@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Building2, MapPin, Crown, ChevronRight } from "lucide-react";
-import { requireContext, assertRegional } from "@/server/context";
+import { requireContext, assertChurchCreator } from "@/server/context";
 import { PageHeader } from "@/components/ui/page-header";
 import { Card, CardHeader, Section } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -13,7 +13,7 @@ export const metadata = { title: "Villes & églises" };
 
 export default async function ChurchesPage() {
   const ctx = await requireContext();
-  assertRegional(ctx);
+  assertChurchCreator(ctx);
   const cities = ctx.cities.map((c) => ({ value: c.$id, label: c.name }));
   const setups = await churchSetup(ctx.allChurches);
   return (

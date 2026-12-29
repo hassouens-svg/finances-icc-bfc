@@ -1,6 +1,6 @@
 import { usersWithRoles } from "@/server/notify";
 import Link from "next/link";
-import { Query } from "node-appwrite";
+import { Query } from "@/lib/sb/compat";
 import {
   ArrowDownLeft, ArrowUpRight, Scale, PiggyBank, Wallet, RotateCcw, CheckCheck, Lightbulb, Crown, AlertTriangle, ChevronRight, Building2, Settings,
 } from "lucide-react";

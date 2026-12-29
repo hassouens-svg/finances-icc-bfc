@@ -1,4 +1,4 @@
-import { Query } from "node-appwrite";
+import { Query } from "@/lib/sb/compat";
 import { adminClient } from "@/lib/appwrite/server";
 import { canManageTeam, type AppContext } from "@/server/context";
 import { Card, CardHeader } from "@/components/ui/card";

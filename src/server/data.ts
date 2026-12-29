@@ -1,5 +1,5 @@
 import "server-only";
-import { ID, Permission, Role, AppwriteException } from "node-appwrite";
+import { ID, Permission, Role, AppwriteException } from "@/lib/sb/compat";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { REF_TAG } from "./ref-cache";
 import { adminClient, userClient, listAll, getRow, Query, DATABASE_ID } from "@/lib/appwrite/server";

@@ -1,6 +1,6 @@
 "use server";
 import { z } from "zod";
-import { Query } from "node-appwrite";
+import { Query } from "@/lib/sb/compat";
 import { requireContext, assertManage } from "../context";
 import { run, UserError, formToObject } from "../action";
 import { insert, patch, audit, recordStatus, churchReference, assertNotLocked, adminGet, adminList, revalidateApp } from "../data";
