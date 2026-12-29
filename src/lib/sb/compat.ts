@@ -30,9 +30,19 @@ async function call(path: string, init: Omit<RequestInit, "headers"> & { headers
   if (bearer) headers.Authorization = `Bearer ${bearer}`;
   if (init.body && typeof init.body === "string" && !headers["Content-Type"]) headers["Content-Type"] = "application/json";
   let res: Response | undefined;
+  const method = (init.method ?? "GET").toUpperCase();
+  const idempotent = method === "GET" || method === "HEAD";
   for (let attempt = 0; attempt < 3; attempt++) {
-    res = await fetch(`${base()}${path}`, { ...init, headers, cache: "no-store" });
+    try {
+      // Jamais d'attente sans fin : 20 s par requête
+      res = await fetch(`${base()}${path}`, { ...init, headers, cache: "no-store", signal: AbortSignal.timeout(20_000) });
+    } catch (e) {
+      const timeout = (e as Error)?.name === "TimeoutError" || (e as Error)?.name === "AbortError";
+      if (idempotent && attempt < 2) { await new Promise((r) => setTimeout(r, 300 * (attempt + 1))); continue; }
+      throw new AppwriteException(timeout ? "Le serveur de données ne répond pas. Réessayez." : `Connexion impossible : ${(e as Error)?.message ?? e}`, 503, timeout ? "timeout" : "network");
+    }
     if (res.status !== 502 && res.status !== 503 && res.status !== 504) break;
+    if (!idempotent && attempt >= 1) break;
     await new Promise((r) => setTimeout(r, 300 * (attempt + 1)));
   }
   if (!res!.ok) {
@@ -160,7 +170,7 @@ function toParams(queries: string[] = [], defaults: { limit?: number } = {}) {
     if (!order.length) order.push("id.asc");
   }
   if (!order.length) order.push("created_at.asc", "id.asc");
-  else order.push("id.asc");
+  else order.push(order[order.length - 1]!.endsWith(".desc") ? "id.desc" : "id.asc"); // départage dans le même sens
   p.set("select", select === "*" ? "*" : select);
   p.set("order", order.join(","));
   if (limit !== undefined) p.set("limit", String(limit));
@@ -231,7 +241,9 @@ export class TablesDB {
   }
   async createRows({ tableId, rows }: TArgs & { rows: Rec[]; transactionId?: string }) {
     if (!rows.length) return { total: 0, rows: [] };
-    const body = rows.map((x) => ({ ...inp(x), id: (x.$id as string) ?? ID.unique() }));
+    // Comme avant : chaque ligne d'un lot a sa propre date de création (ordre de saisie conservé)
+    const t0 = Date.now();
+    const body = rows.map((x, i) => ({ created_at: new Date(t0 + i).toISOString(), ...inp(x), id: (x.$id as string) ?? ID.unique() }));
     // Lignes aux colonnes différentes : on annonce toutes les colonnes, les absentes prennent leur valeur par défaut
     const cols = [...new Set(body.flatMap((b) => Object.keys(b)))].map((c) => `"${c}"`).join(",");
     const r = await call(`/rest/v1/${encodeURIComponent(tableId)}?columns=${encodeURIComponent(cols)}`, { method: "POST", headers: { Prefer: "return=representation,missing=default" }, body: JSON.stringify(body) });

@@ -26,7 +26,7 @@ export default async function GuidePage() {
   const ctx = await requireContext();
   return (
     <>
-      <PageHeader title="Guide d'utilisation" actions={<><a href="/guide/ICC-BFC-Finances-Guide.pdf" download="ICC-BFC-Finances-Guide.pdf" className="inline-flex h-10 items-center rounded-lg bg-accent px-4 text-[14px] font-medium text-white hover:bg-accent-strong">Guide PDF</a><a href="/guide/circuit.png" download="ICC-BFC-Finances-circuit.png" className="inline-flex h-10 items-center rounded-lg border border-border bg-bg px-4 text-[14px] font-medium hover:bg-surface">Schéma</a></>} />
+      <PageHeader title="Guide d'utilisation" actions={<><a href="/guide/ICC-BFC-Finances-Guide.pdf" download="ICC-BFC-Finances-Guide.pdf" className="inline-flex h-10 items-center rounded-lg bg-accent px-4 text-[14px] font-medium text-white hover:bg-accent-strong">Guide PDF</a><a href="/guide/ICC-BFC-Finances-Schemas.pdf" download="ICC-BFC-Finances-Schemas.pdf" className="inline-flex h-10 items-center rounded-lg border border-border bg-bg px-4 text-[14px] font-medium hover:bg-surface">Schémas PDF</a><a href="/guide/circuit.png" download="ICC-BFC-Finances-circuit.png" className="inline-flex h-10 items-center rounded-lg border border-border bg-bg px-4 text-[14px] font-medium hover:bg-surface">Schéma</a></>} />
       <a href="/guide/circuit.png" target="_blank" rel="noreferrer" className="mb-6 block overflow-hidden rounded-2xl border border-border bg-bg shadow-card">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/guide/circuit.png" alt="Qui fait quoi, de l'église mère aux églises filles" className="w-full" />

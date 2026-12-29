@@ -63,7 +63,7 @@ export default async function OfferingsPage({ searchParams }: { searchParams: Pr
         <KpiCard label="Argent entré" value={total} tone="accent" icon={<HandCoins />} hint={period.label} />
         <KpiCard label="Dont dîmes" value={tithes} icon={<ScrollText />} hint={total ? `${Math.round((tithes / total) * 100)} % des dons` : "—"} />
         <KpiCard label="Espèces & chèques" value={cashLike} icon={<Banknote />} hint="à déposer en banque" />
-        <KpiCard label="En caisse aujourd'hui" value={cash} tone={cash > 0 ? "warning" : "default"} icon={<Wallet />} href="/app/depots/nouveau" hint="Faire un dépôt →" />
+        <KpiCard label="En caisse" value={cash} tone={cash > 0 ? "warning" : "default"} icon={<Wallet />} href="/app/depots/nouveau" hint="Faire un dépôt →" />
       </div>
       <DataTable
         columns={columns}

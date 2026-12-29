@@ -2,12 +2,12 @@
 <html lang="fr"><head><meta charset="utf-8">
 <title>ICC BFC Finances — Guide d'utilisation</title>
 <style>
-@font-face { font-family: Geist; src: url(Geist-Variable.woff2) format("woff2"); font-weight: 100 900; }
+@font-face { font-family: Inter; src: url(Inter.woff2) format("woff2"); font-weight: 100 900; }
 @page { size: 1920px 1080px; margin: 0; }
 :root { --fg:#111827; --muted:#6b7280; --faint:#9ca3af; --border:#e5e7eb; --line:#d1d5db; --surface:#f7f8fa; --s2:#eff1f4; --accent:#5b3cc4; --soft:#f1eefb; --strong:#3f2a8c; --ok:#15803d; --okS:#effaf3; --warn:#b45309; --warnS:#fdf6ec; --bad:#b91c1c; --badS:#fdf2f2; --slate:#334155; --ink:#1e293b; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { background: #fff; }
-body { font-family: Geist, system-ui, sans-serif; color: var(--fg); -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums; }
+body { font-family: Inter, system-ui, sans-serif; color: var(--fg); -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums; }
 .slide { width: 1920px; height: 1080px; position: relative; overflow: hidden; page-break-after: always; break-after: page; background: #fff; padding: 88px 112px 96px; display: flex; flex-direction: column; }
 .slide:last-child { page-break-after: auto; }
 .kicker { font-size: 18px; font-weight: 650; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); display: flex; align-items: center; gap: 12px; }
@@ -227,9 +227,9 @@ table.mx .res { color: var(--ok); font-weight: 560; }
       </div>
       <div class="link"><span class="lab">API sécurisée</span><div class="bar both"></div></div>
       <div class="stack">
-        <div class="blk" style="border-color:#d9d1f5;background:var(--soft)"><p class="t">Appwrite Cloud · Francfort</p><p class="d">Hébergement des données en Europe</p></div>
-        <div class="blk"><p class="t">Comptes & sessions</p><p class="d">Connexion, invitations, mots de passe</p></div>
-        <div class="blk"><p class="t">Base de données</p><p class="d">Permissions par ligne, par église et par module</p></div>
+        <div class="blk" style="border-color:#d9d1f5;background:var(--soft)"><p class="t">Supabase · Europe</p><p class="d">Base de données, comptes, fichiers, temps réel</p></div>
+        <div class="blk"><p class="t">Comptes (Supabase Auth)</p><p class="d">Connexion, invitations, mots de passe</p></div>
+        <div class="blk"><p class="t">Base Postgres + règles d'accès</p><p class="d">Par église et par module</p></div>
         <div class="blk"><p class="t">Équipes</p><p class="d">Une équipe par église : cloisonnement</p></div>
         <div class="blk"><p class="t">Fichiers & temps réel</p><p class="d">Justificatifs, logos · écrans mis à jour</p></div>
       </div>
@@ -237,7 +237,7 @@ table.mx .res { color: var(--ok); font-weight: 560; }
     <div class="cols c3" style="margin-top:34px;gap:20px">
       <div class="card soft"><div class="sub">Grand livre</div><p>Chaque mouvement d'argent (offrande validée, dépôt, dépense payée) est une écriture : les soldes en découlent.</p></div>
       <div class="card soft"><div class="sub">Traçabilité</div><p>Création, modification, validation, suppression : tout est inscrit au journal d'audit.</p></div>
-      <div class="card soft"><div class="sub">Notifications</div><p>Dans l'application. L'envoi d'e-mails demande de brancher un fournisseur d'e-mail (à faire).</p></div>
+      <div class="card soft"><div class="sub">Notifications</div><p>Dans l'application. Par e-mail via Resend, une fois le domaine choisi.</p></div>
     </div>
   </div>
   <div class="foot"><b>ICC BFC Finances</b><span>4</span></div>

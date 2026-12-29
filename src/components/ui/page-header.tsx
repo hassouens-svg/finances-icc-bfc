@@ -19,7 +19,7 @@ export function PageHeader({ title, description: _description, meta, actions, ba
         <div className="min-w-0">
           {eyebrow && <div className="mb-1.5">{eyebrow}</div>}
           <div className="flex items-center gap-2">
-            <h1 className="text-[24px] font-semibold tracking-[-0.02em] sm:text-[28px]">{title}</h1>
+            <h1 className="text-[22px] font-semibold tracking-[-0.02em] sm:text-[24px]">{title}</h1>
             {help && <ModuleHelp id={help} />}
           </div>
           {meta && <p className="mt-1 text-[14px] text-muted">{meta}</p>}

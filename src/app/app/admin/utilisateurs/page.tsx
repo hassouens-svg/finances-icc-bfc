@@ -62,7 +62,7 @@ export default async function UsersPage() {
                   </div>
                 ))}
               </div>
-              <div className="flex gap-2 sm:flex-col">
+              <div className="flex flex-wrap gap-2 sm:flex-col sm:flex-nowrap">
                 {pending && <ResendInviteButton userId={u.$id} />}
                 {ctx.isSuperAdmin && (
                   <ActionButton size="sm" variant="ghost" action={toggleGeneralTreasurerAction} payload={{ userId: u.$id }} confirm={ms.some((m) => m.teamId === "eglise-mere" && m.roles.includes("general_treasurer")) ? "Retirer le rôle de trésorier général ?" : `Désigner ${u.name || u.email} trésorier général ? Il validera les dépenses de toutes les églises.`}>

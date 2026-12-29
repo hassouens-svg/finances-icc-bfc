@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
-import { GeistSans } from "geist/font/sans";
+import { Inter } from "next/font/google";
 import { GeistMono } from "geist/font/mono";
+
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
 import { Toaster } from "sonner";
 import "./globals.css";
 import { SwRegister } from "@/components/sw-register";
@@ -15,7 +17,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#6D28D9",
+  themeColor: "#5B3CC4",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -23,7 +25,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="fr" className={`${GeistSans.variable} ${GeistMono.variable}`} suppressHydrationWarning>
+    <html lang="fr" className={`${inter.variable} ${GeistMono.variable}`} suppressHydrationWarning>
       <head>
         <script
           dangerouslySetInnerHTML={{
@@ -34,7 +36,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         {children}
         <SwRegister />
-        <Toaster position="top-center" richColors closeButton toastOptions={{ style: { borderRadius: 14, fontFamily: "var(--font-geist-sans)" } }} />
+        <Toaster position="top-center" richColors closeButton toastOptions={{ style: { borderRadius: 8, fontFamily: "var(--font-inter)" } }} />
       </body>
     </html>
   );

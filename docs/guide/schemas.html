@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>ICC BFC Finances — Schémas de fonctionnement</title>
+<style>
+@font-face { font-family: Inter; src: url(Inter.woff2) format("woff2"); font-weight: 100 900; }
+@page { size: 1920px 1080px; margin: 0; }
+:root { --fg:#111827; --muted:#6b7280; --faint:#9ca3af; --border:#e5e7eb; --line:#c7cbd3; --surface:#f7f8fa; --s2:#eff1f4; --accent:#5b3cc4; --soft:#f1eefb; --strong:#3f2a8c; --ok:#15803d; --okS:#effaf3; --warn:#b45309; --warnS:#fdf6ec; --ink:#1e293b; --slate:#334155; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: Inter, system-ui, sans-serif; color: var(--fg); -webkit-font-smoothing: antialiased; font-feature-settings: "tnum", "cv11"; }
+.slide { width: 1920px; height: 1080px; position: relative; overflow: hidden; page-break-after: always; break-after: page; background: #fff; padding: 80px 104px 92px; display: flex; flex-direction: column; }
+.slide:last-child { page-break-after: auto; }
+.kicker { font-size: 16px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); display: flex; gap: 12px; }
+.kicker span { color: var(--faint); }
+h1 { font-size: 92px; font-weight: 650; letter-spacing: -.035em; line-height: 1; }
+h2 { font-size: 44px; font-weight: 640; letter-spacing: -.025em; line-height: 1.1; margin-top: 12px; }
+.sub { font-size: 21px; color: var(--muted); margin-top: 12px; max-width: 1400px; line-height: 1.45; }
+.foot { position: absolute; left: 104px; right: 104px; bottom: 36px; display: flex; justify-content: space-between; font-size: 14px; color: var(--faint); }
+.foot b { color: var(--muted); font-weight: 600; }
+
+/* Couloirs */
+.lanes { position: relative; margin-top: 34px; flex: 1; display: grid; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+.lane { display: grid; border-top: 1px solid var(--border); min-height: 0; }
+.lane:first-child { border-top: none; }
+.lane:nth-child(even) { background: #fbfbfc; }
+.who { display: flex; flex-direction: column; justify-content: center; padding: 0 20px; border-right: 1px solid var(--border); background: var(--surface); }
+.who b { font-size: 16px; font-weight: 640; }
+.who i { font-style: normal; font-size: 13px; color: var(--muted); margin-top: 2px; }
+.who.sys { background: var(--ink); color: #fff; border-right-color: var(--ink); }
+.who.sys i { color: #94a3b8; }
+.cell { display: flex; align-items: center; justify-content: center; padding: 10px 12px; }
+.box { position: relative; z-index: 2; width: 100%; max-width: 230px; border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; background: #fff; box-shadow: 0 1px 2px rgba(17,24,39,.05); }
+.box .n { position: absolute; top: -11px; left: 12px; font-size: 12px; font-weight: 700; background: var(--accent); color: #fff; border-radius: 4px; padding: 1px 7px; }
+.box .t { font-size: 15.5px; font-weight: 620; letter-spacing: -.01em; line-height: 1.25; }
+.box .d { font-size: 13px; color: var(--muted); margin-top: 4px; line-height: 1.35; }
+.box .st { display: inline-block; margin-top: 7px; font-size: 11.5px; font-weight: 650; padding: 2px 7px; border-radius: 4px; background: var(--s2); color: var(--slate); }
+.box.sys { background: var(--ink); border-color: var(--ink); color: #fff; }
+.box.sys .d { color: #cbd5e1; }
+.box.sys .st { background: rgba(255,255,255,.12); color: #e2e8f0; }
+.box.ok { background: var(--okS); border-color: #c6ead3; } .box.ok .st { background: #fff; color: var(--ok); }
+.box.key { background: var(--soft); border-color: #cfc5f3; } .box.key .st { background: #fff; color: var(--strong); }
+.box.info { background: #fff; border-style: dashed; border-color: #b9b0e3; }
+svg.links { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; overflow: visible; }
+.notes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 18px; }
+.note { border-left: 3px solid var(--accent); padding: 4px 0 4px 14px; font-size: 16px; color: #374151; line-height: 1.4; }
+.note b { display: block; font-size: 12.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: 3px; }
+
+/* Couverture / divers */
+.cover { background: var(--ink); color: #fff; padding: 104px; justify-content: space-between; }
+.cover .brand { display: flex; align-items: center; gap: 20px; }
+.cover .brand img { width: 80px; height: 80px; border-radius: 14px; }
+.cover .brand p { font-size: 22px; font-weight: 600; } .cover .brand span { display: block; color: #94a3b8; font-size: 18px; font-weight: 500; margin-top: 3px; }
+.cover .lead { font-size: 28px; color: #cbd5e1; max-width: 1150px; margin-top: 22px; line-height: 1.4; }
+.toc { columns: 2; column-gap: 80px; margin-top: 30px; }
+.toc div { break-inside: avoid; display: flex; gap: 20px; align-items: baseline; padding: 14px 0; border-bottom: 1px solid var(--border); font-size: 23px; font-weight: 560; }
+.toc div span { width: 34px; color: var(--accent); font-size: 17px; font-weight: 700; }
+.legend { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; margin-top: 40px; }
+.legend .box { max-width: none; }
+.grid-tbl { width: 100%; border-collapse: separate; border-spacing: 0; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; margin-top: 30px; }
+.grid-tbl th { background: var(--ink); color: #fff; font-size: 13.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; text-align: left; padding: 13px 18px; }
+.grid-tbl td { padding: 13px 18px; font-size: 17px; border-top: 1px solid var(--border); vertical-align: top; }
+.grid-tbl tr:nth-child(even) td { background: #fbfbfc; }
+.pill { display: inline-block; font-size: 13.5px; font-weight: 600; padding: 3px 9px; border-radius: 5px; background: var(--soft); color: var(--strong); margin: 2px 4px 2px 0; }
+.arch { display: grid; grid-template-columns: 340px 1fr 520px; gap: 70px; align-items: center; margin-top: 40px; flex: 1; position: relative; }
+.stack { display: grid; gap: 12px; }
+.blk { border: 1px solid var(--border); border-radius: 8px; padding: 16px 18px; background: #fff; }
+.blk .t { font-size: 19px; font-weight: 640; } .blk .d { font-size: 15px; color: var(--muted); margin-top: 3px; line-height: 1.35; }
+.blk.dark { background: var(--ink); color: #fff; border-color: var(--ink); padding: 26px 28px; }
+.blk.dark .d { color: #cbd5e1; } .blk.dark ul { margin-top: 12px; list-style: none; display: grid; gap: 8px; font-size: 16px; color: #e2e8f0; }
+.blk.dark li::before { content: "▪"; color: #8b7bdb; margin-right: 8px; }
+.blk.acc { background: var(--soft); border-color: #d9d1f5; }
+.blk.soon { border-style: dashed; }
+</style></head>
+<body>
+<div id="deck"></div>
+<script>
+// ---------- Données : un schéma par fonctionnalité ----------
+const L = {
+  sa: ["Super admin", "Plateforme"],
+  tg: ["Trésorier général", "Dijon · valide"],
+  mere: ["Église mère", "Administration"],
+  resp: ["Responsable", "de l'église"],
+  tres: ["Trésorier", "de l'église"],
+  cpt: ["Équipe de comptage", "2 personnes"],
+  past: ["Pasteur", "tenu informé"],
+  pub: ["Demandeur", "sans compte"],
+  mem: ["Membre", "de l'équipe"],
+  sys: ["Application", "automatique"],
+};
+const F = [
+  { k: "Mise en place", t: "Créer une église et ses accès", sub: "Le super admin ou le trésorier général crée l'église ; son responsable compose ensuite son équipe.",
+    lanes: ["sa", "sys", "resp"],
+    steps: [
+      { l: "sa", t: "Nouvelle église", d: "Nom, ville, logo, préfixe des références", st: "Super admin ou trésorier général" },
+      { l: "sys", t: "Équipe et accès créés", d: "Compte du responsable (email + mot de passe)", kind: "sys" },
+      { l: "resp", t: "Première connexion", d: "Voit et gère toute son église" },
+      { l: "resp", t: "Crée son équipe", d: "Trésorier, pasteur, compteurs… droits par module" },
+      { l: "resp", t: "Compte bancaire", d: "Solde de départ, départements" },
+      { l: "resp", t: "Liens publics", d: "Besoins et remboursements · WhatsApp, QR", st: "Église prête", kind: "ok" },
+    ],
+    notes: [["Qui crée les églises", "Le super admin et le trésorier général. L'église mère peut aussi le faire."], ["Église mère", "Seul le super admin la désigne."], ["Mise en place", "La fiche de l'église affiche les étapes restantes, chacune en un clic."]] },
+  { k: "Accès", t: "Comptes et droits par module", sub: "Chacun ne voit que ce qu'on lui a ouvert, module par module.",
+    lanes: ["sa", "resp", "sys", "mem"],
+    steps: [
+      { l: "sa", t: "Désigne les rôles clés", d: "Église mère, trésorier général", kind: "key" },
+      { l: "resp", t: "Crée un compte", d: "Mot de passe, ou lien d'invitation (7 jours)" },
+      { l: "resp", t: "Choisit les droits", d: "Rôle prêt à l'emploi ou Personnalisé", st: "Aucun · Voir · Gérer" },
+      { l: "sys", t: "Applique les règles", d: "Menu filtré, données cloisonnées par église", kind: "sys" },
+      { l: "mem", t: "Se connecte", d: "Ne voit que ses modules et son église" },
+      { l: "resp", t: "Modifie ou retire", d: "À tout moment, bouton « Droits »" },
+    ],
+    notes: [["Rôles", "Responsable · Trésorier · Pasteur (informé) · Lecteur · Personnalisé."], ["Suppression", "Super admin : définitive, en recopiant l'email. Personne ne supprime son propre compte."], ["Journal", "Toutes les actions sont tracées ; journal visible du super admin seul."]] },
+  { k: "Module 4", t: "Dons et offrandes", sub: "Du culte à la caisse, enveloppe par enveloppe, avec comptage à deux.",
+    lanes: ["tres", "cpt", "sys"],
+    steps: [
+      { l: "tres", t: "Ouvre la séance", d: "Date et culte", st: "En cours de saisie" },
+      { l: "cpt", t: "Saisit les enveloppes", d: "Nom proposé → montant → Entrée" },
+      { l: "sys", t: "Enregistre aussitôt", d: "Fiche donateur créée ou complétée", kind: "sys" },
+      { l: "cpt", t: "Compte à deux", d: "Espèces et chèques, écart affiché" },
+      { l: "tres", t: "Valide la séance", d: "Plus de modification possible", st: "Validée", kind: "key" },
+      { l: "sys", t: "Argent en caisse", d: "« À déposer » sur le tableau de bord", kind: "ok" },
+    ],
+    notes: [["Saisie", "Téléphone (enveloppe par enveloppe) ou ordinateur (tableur au clavier)."], ["Donateurs", "Historique des dons par personne ; reçus fiscaux si activés."], ["Correction", "Après validation : déverrouillage par un administrateur, tracé."]] },
+  { k: "Module 6", t: "Dépôts bancaires", sub: "La caisse portée à la banque, prouvée par le bordereau puis le relevé.",
+    lanes: ["tres", "sys"],
+    steps: [
+      { l: "tres", t: "Prépare le dépôt", d: "Coche les séances, vérifie les chèques", st: "Préparé" },
+      { l: "tres", t: "Bordereau", d: "Compte, date, déposant, photo" },
+      { l: "tres", t: "Marque « Déposé »", d: "Une fois l'argent remis", st: "Déposé", kind: "key" },
+      { l: "sys", t: "Caisse ↓ · Banque ↑", d: "Du même montant, dans le grand livre", kind: "sys" },
+      { l: "tres", t: "Confirme sur le relevé", d: "Montant crédité, date de valeur", st: "Confirmé", kind: "ok" },
+      { l: "sys", t: "Signale un écart", d: "Corrigé en banque si besoin", kind: "sys" },
+    ],
+    notes: [["Alerte", "Trop d'argent en caisse ou depuis trop longtemps : alerte (seuils réglables)."], ["Garde-fou", "Un dépôt supérieur à la caisse est signalé avant validation."], ["Rapprochement", "Le dépôt se pointe ensuite avec la ligne du relevé."]] },
+  { k: "Module 5", t: "Dépenses et validation", sub: "Toute dépense est validée par le trésorier général avant d'être payée. Le pasteur est tenu informé.",
+    lanes: ["tres", "sys", "tg", "past"],
+    steps: [
+      { l: "tres", t: "Saisit la dépense", d: "Montant, catégorie, facture en photo", st: "Brouillon" },
+      { l: "tres", t: "Soumet", d: "Le circuit est choisi automatiquement", st: "Soumise" },
+      { l: "past", t: "Informé", d: "Notification : dépense soumise", kind: "info" },
+      { l: "tg", t: "Valide", d: "Approuver · Refuser · Demander une précision", st: "Trésorier général", kind: "key" },
+      { l: "past", t: "Informé", d: "Notification : décision", kind: "info" },
+      { l: "tres", t: "Paie", d: "Seulement après validation", st: "Payée", kind: "ok" },
+      { l: "sys", t: "Caisse ou banque ↓", d: "Écriture au grand livre", kind: "sys" },
+    ],
+    notes: [["Circuit par défaut", "Toutes les dépenses, toutes les églises → trésorier général. Modifiable par le super admin et l'église mère."], ["Pasteur", "Voit et suit les dépenses de son église ; il ne valide pas."], ["Sans trésorier général", "L'église mère est prévenue et peut valider."]] },
+  { k: "Module 3", t: "Remboursements", sub: "Une avance de frais remboursée avec justificatif, sans coordonnées bancaires en ligne.",
+    lanes: ["pub", "tres", "tg", "sys"],
+    steps: [
+      { l: "pub", t: "Envoie sa demande", d: "Lien ou QR code : motif, montant, photo du ticket", st: "Soumise" },
+      { l: "tres", t: "Vérifie", d: "Le justificatif et la catégorie", st: "En vérification" },
+      { l: "tres", t: "Valide", d: "Une dépense liée est créée", st: "Validée" },
+      { l: "tg", t: "Valide la dépense", d: "Comme toute dépense", kind: "key" },
+      { l: "tres", t: "Rembourse", d: "Date, mode, preuve", st: "Remboursée", kind: "ok" },
+      { l: "sys", t: "Prévient le demandeur", d: "Son lien de suivi se met à jour", kind: "sys" },
+    ],
+    notes: [["Suivi", "Le demandeur suit chaque étape depuis son lien personnel."], ["Pasteur", "Informé de la dépense liée, comme pour toute dépense."], ["Refus", "Motif obligatoire, transmis au demandeur."]] },
+  { k: "Module 2", t: "Besoins des départements", sub: "Un département exprime un besoin ; la trésorerie l'étudie, le décide et le finance.",
+    lanes: ["pub", "tres", "tg"],
+    steps: [
+      { l: "pub", t: "Exprime le besoin", d: "Responsable de département, par le lien public", st: "Reçu" },
+      { l: "tres", t: "Met à l'étude", d: "Le demandeur voit le statut changer", st: "En étude" },
+      { l: "tres", t: "Décide", d: "Total, partiel ou refus (motif)", st: "Approuvé", kind: "key" },
+      { l: "tres", t: "Convertit", d: "En dépense ou en demande Cité Royale" },
+      { l: "tg", t: "Valide la dépense", d: "Si conversion en dépense", kind: "key" },
+      { l: "tres", t: "Marque financé", d: "Le besoin est clos", st: "Financé", kind: "ok" },
+    ],
+    notes: [["Budget", "Budget annuel par département : jauge consommé / restant."], ["Liens", "Un lien et un QR code par département si besoin."], ["Demandeur", "Aucun compte nécessaire ; lien de suivi personnel."]] },
+  { k: "Module 1", t: "Demandes à la Cité Royale", sub: "Achats et matériel, de la demande à la réception, avec validation de l'église mère pour les églises filles.",
+    lanes: ["tres", "mere", "sys"],
+    steps: [
+      { l: "tres", t: "Crée la demande", d: "Objet, quantité, montant, devis, photos", st: "Brouillon" },
+      { l: "mere", t: "Valide (église fille)", d: "Église mère ou trésorier général", st: "À valider", kind: "key" },
+      { l: "tres", t: "Envoie", d: "Référence de la Cité Royale notée", st: "Envoyée · En attente" },
+      { l: "sys", t: "Relance si trop long", d: "Alerte après le délai réglé", kind: "sys" },
+      { l: "tres", t: "Enregistre la réponse", d: "Validée ou refusée (motif)", st: "Validée" },
+      { l: "tres", t: "Réceptionne", d: "Quantité reçue, écart calculé", st: "Reçue · Clôturée", kind: "ok" },
+    ],
+    notes: [["Vue tableau", "Colonnes par statut : où en est chaque demande d'un coup d'œil."], ["Depuis un besoin", "Un besoin approuvé devient une demande en un clic."], ["Église mère", "Ses propres demandes partent sans étape de validation."]] },
+  { k: "Module 5", t: "Charges fixes", sub: "Loyer, énergie, assurance : savoir si les entrées suffisent, et payer chaque mois sans oubli.",
+    lanes: ["tres", "sys", "tg"],
+    steps: [
+      { l: "tres", t: "Déclare les charges", d: "Montant, fréquence, priorité (1 = loyer)" },
+      { l: "sys", t: "Calcule la couverture", d: "Vert · orange · rouge, montant manquant", kind: "sys" },
+      { l: "tres", t: "Crée la dépense du mois", d: "« Loyer — Décembre » en un clic" },
+      { l: "tg", t: "Valide", d: "Comme toute dépense", kind: "key" },
+      { l: "tres", t: "Paie", d: "Caisse ou banque débitée", st: "Payée", kind: "ok" },
+    ],
+    notes: [["Indicateur", "Moyenne des 3 derniers mois et autonomie en mois."], ["Tableau de bord", "La couverture du mois apparaît sur l'accueil."], ["Projets", "Budget prévu vs réalisé pour chaque projet ou événement."]] },
+  { k: "Module 7", t: "Trésorerie, clôture et rapports", sub: "Les soldes en temps réel, le relevé pointé, le mois figé, les rapports prêts à signer.",
+    lanes: ["sys", "tres", "mere"],
+    steps: [
+      { l: "sys", t: "Soldes en temps réel", d: "Caisse, comptes, courbe sur 12 mois", kind: "sys" },
+      { l: "tres", t: "Importe le relevé", d: "Fichier CSV de la banque" },
+      { l: "tres", t: "Pointe les lignes", d: "Avec un dépôt ou une dépense" },
+      { l: "tres", t: "Clôture le mois", d: "Plus de modification possible", st: "Mois clôturé", kind: "key" },
+      { l: "tres", t: "Exporte", d: "Excel et PDF avec signatures" },
+      { l: "mere", t: "Consolide", d: "Comparatif et rapport régional", kind: "ok" },
+    ],
+    notes: [["Compte de résultat", "Dons et offrandes − dépenses payées, comparé à la période précédente."], ["Budget", "Prévu vs réalisé par catégorie ou département."], ["Réouverture", "Seul un administrateur rouvre un mois clôturé ; c'est tracé."]] },
+  { k: "Import", t: "Importer les anciens fichiers Excel", sub: "Reprendre l'historique des dons et des dépenses pour démarrer avec une base complète.",
+    lanes: ["tres", "sys"],
+    steps: [
+      { l: "tres", t: "Choisit le fichier", d: "Dons ou dépenses · .xlsx ou .csv" },
+      { l: "sys", t: "Reconnaît les colonnes", d: "Date, montant, nom, type — même une colonne par type", kind: "sys" },
+      { l: "tres", t: "Vérifie l'aperçu", d: "Nombre de lignes, total, période" },
+      { l: "sys", t: "Importe", d: "Crée donateurs et catégories manquants", kind: "sys" },
+      { l: "tres", t: "Annule si besoin", d: "Retire tout ce que l'import a créé", kind: "ok" },
+    ],
+    notes: [["Historique", "Par défaut, l'import ne modifie ni la caisse ni la banque."], ["Contrôle", "Rien n'est importé avant la vérification de l'aperçu."], ["Réversible", "Chaque import s'annule en un clic."]] },
+];
+
+const NOTIFS = [
+  ["Dépense soumise", ["Trésorier général", "Pasteur (information)"]],
+  ["Dépense approuvée ou refusée", ["Trésorier de l'église", "Pasteur (information)"]],
+  ["Validation en retard", ["Trésorier général (rappel quotidien)"]],
+  ["Demande de remboursement ou besoin reçu", ["Trésorier de l'église"]],
+  ["Changement de statut d'une demande publique", ["Demandeur (lien de suivi)"]],
+  ["Demande Cité Royale d'une église fille", ["Église mère", "Trésorier général"]],
+  ["Caisse trop élevée ou trop ancienne", ["Trésorier de l'église (alerte)"]],
+  ["Pas d'offrande saisie depuis longtemps", ["Église mère (alerte)"]],
+];
+
+// ---------- Construction ----------
+const deck = document.getElementById("deck");
+let page = 0;
+const foot = () => `<div class="foot"><b>ICC BFC Finances · Schémas de fonctionnement</b><span>${++page}</span></div>`;
+const add = (html, cls = "") => { const s = document.createElement("section"); s.className = "slide " + cls; s.innerHTML = html; deck.appendChild(s); return s; };
+
+add(`<div class="brand"><img src="logo.jpg" alt=""><p>Impact Centre Chrétien<span>Bourgogne-Franche-Comté</span></p></div>
+  <div><p class="kicker" style="color:#a5b4fc">Guide de fonctionnement</p><h1 style="margin-top:20px">Qui fait quoi,<br>étape par étape</h1>
+  <p class="lead">Un schéma par fonctionnalité : chaque ligne est un rôle, chaque case une étape, les actions automatiques de l'application en sombre.</p></div>
+  <p style="font-size:18px;color:#94a3b8">ICC BFC Finances · décembre 2026</p>`, "cover"); page++;
+
+add(`<p class="kicker">Sommaire</p><h2>Les schémas</h2>
+  <div class="toc"><div><span>01</span>Architecture</div><div><span>02</span>Lire un schéma</div>${F.map((f, i) => `<div><span>${String(i + 3).padStart(2, "0")}</span>${f.t}</div>`).join("")}<div><span>${String(F.length + 3).padStart(2, "0")}</span>Notifications et alertes</div></div>${foot()}`);
+
+add(`<p class="kicker"><span>01</span>Architecture</p><h2>Comment l'application est construite</h2>
+  <div class="arch" id="arch">
+    <div class="stack"><div class="blk" id="a1"><p class="t">Téléphone</p><p class="d">Application installable</p></div><div class="blk"><p class="t">Ordinateur</p><p class="d">Saisie en tableur, rapports</p></div><div class="blk" style="background:var(--surface)"><p class="t">Liens publics</p><p class="d">Besoins, remboursements, suivi — sans compte</p></div></div>
+    <div class="blk dark" id="a2"><p class="d" style="text-transform:uppercase;letter-spacing:.1em;font-size:13px;font-weight:600">Vercel · Next.js</p><p class="t" style="font-size:28px;margin-top:4px">Application web</p>
+      <ul><li>Chaque droit vérifié avant chaque action</li><li>Pages rendues côté serveur, en français</li><li>Exports Excel et PDF</li><li>Alertes quotidiennes (07:00)</li></ul></div>
+    <div class="stack" id="a3"><div class="blk acc"><p class="t">Supabase</p><p class="d">Base de données, comptes, fichiers, temps réel</p></div><div class="blk"><p class="t">Base Postgres + règles d'accès</p><p class="d">Chaque église ne voit que ses lignes, par module</p></div><div class="blk"><p class="t">Comptes (Supabase Auth)</p><p class="d">Connexion, invitations, mots de passe</p></div><div class="blk"><p class="t">Fichiers (Storage)</p><p class="d">Justificatifs et logos, privés</p></div><div class="blk soon"><p class="t">Resend · e-mails</p><p class="d">Invitations et notifications par e-mail (à brancher)</p></div></div>
+  </div>${foot()}`);
+
+add(`<p class="kicker"><span>02</span>Lire un schéma</p><h2>La légende</h2>
+  <div class="legend">
+    <div class="box"><span class="n">1</span><p class="t">Étape faite par une personne</p><p class="d">Sur la ligne de son rôle</p><span class="st">Statut affiché</span></div>
+    <div class="box key"><span class="n">2</span><p class="t">Décision ou validation</p><p class="d">L'étape qui débloque la suite</p><span class="st">Statut clé</span></div>
+    <div class="box sys"><span class="n">3</span><p class="t">Action automatique</p><p class="d">Faite par l'application</p></div>
+    <div class="box info"><span class="n">4</span><p class="t">Information</p><p class="d">La personne est prévenue, elle n'agit pas</p></div>
+    <div class="box ok"><span class="n">5</span><p class="t">Résultat</p><p class="d">Fin du parcours</p><span class="st">Terminé</span></div>
+  </div>
+  <div class="notes" style="margin-top:44px"><div class="note"><b>Une ligne = un rôle</b>Super admin, trésorier général, responsable, trésorier, pasteur, demandeur…</div><div class="note"><b>Une case = une étape</b>Numérotées dans l'ordre, reliées par des flèches.</div><div class="note"><b>Cloisonnement</b>Chaque église ne voit que ses données ; le super admin, l'église mère et le trésorier général voient toutes les églises.</div></div>${foot()}`);
+
+F.forEach((f, i) => {
+  const lanes = f.lanes;
+  const cols = f.steps.length;
+  const grid = `grid-template-columns: 200px repeat(${cols}, minmax(0, 1fr));`;
+  const rows = lanes.map((ln) => `<div class="lane" style="${grid}"><div class="who ${ln === "sys" ? "sys" : ""}"><b>${L[ln][0]}</b><i>${L[ln][1]}</i></div>${f.steps.map((s, j) => `<div class="cell">${s.l === ln ? `<div class="box ${s.kind ?? ""}" data-i="${j}"><span class="n">${j + 1}</span><p class="t">${s.t}</p>${s.d ? `<p class="d">${s.d}</p>` : ""}${s.st ? `<span class="st">${s.st}</span>` : ""}</div>` : ""}</div>`).join("")}</div>`).join("");
+  add(`<p class="kicker"><span>${String(i + 3).padStart(2, "0")}</span>${f.k}</p><h2>${f.t}</h2><p class="sub">${f.sub}</p>
+    <div class="lanes" style="grid-template-rows: repeat(${lanes.length}, 1fr)">${rows}<svg class="links"></svg></div>
+    <div class="notes">${f.notes.map(([a, b]) => `<div class="note"><b>${a}</b>${b}</div>`).join("")}</div>${foot()}`);
+});
+
+add(`<p class="kicker"><span>${String(F.length + 3).padStart(2, "0")}</span>Notifications et alertes</p><h2>Qui est prévenu, et quand</h2>
+  <table class="grid-tbl"><tr><th style="width:46%">Événement</th><th>Prévenu</th></tr>${NOTIFS.map(([e, w]) => `<tr><td>${e}</td><td>${w.map((x) => `<span class="pill">${x}</span>`).join("")}</td></tr>`).join("")}</table>
+  <div class="notes"><div class="note"><b>Dans l'application</b>La cloche en haut de l'écran, et la liste « À faire » du tableau de bord.</div><div class="note"><b>Par e-mail</b>Dès que Resend est branché sur le domaine choisi.</div><div class="note"><b>Temps réel</b>Les écrans se mettent à jour quand un collègue enregistre.</div></div>${foot()}`);
+
+// ---------- Flèches entre les étapes ----------
+function drawLinks() {
+  document.querySelectorAll(".lanes").forEach((wrap) => {
+    const svg = wrap.querySelector("svg.links");
+    const wr = wrap.getBoundingClientRect();
+    const boxes = [...wrap.querySelectorAll(".box")].sort((a, b) => a.dataset.i - b.dataset.i);
+    let paths = `<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8b7bdb"/></marker></defs>`;
+    // Chemin principal : les cases « information » n'en font pas partie (flèche pointillée depuis l'étape qui les déclenche)
+    const main = boxes.filter((x) => !x.classList.contains("info"));
+    const pairs = [];
+    for (let k = 0; k < main.length - 1; k++) pairs.push([main[k], main[k + 1], false]);
+    boxes.forEach((x, k) => { if (x.classList.contains("info")) { const prev = [...boxes.slice(0, k)].reverse().find((y) => !y.classList.contains("info")); if (prev) pairs.push([prev, x, true]); } });
+    for (const [A, B, dashed] of pairs) {
+      const a = A.getBoundingClientRect(), b = B.getBoundingClientRect();
+      const x1 = a.right - wr.left, y1 = a.top + a.height / 2 - wr.top, x2 = b.left - wr.left - 2, y2 = b.top + b.height / 2 - wr.top;
+      const mx = (x1 + x2) / 2;
+      const d = Math.abs(y1 - y2) < 2 ? `M${x1} ${y1} L${x2} ${y2}` : `M${x1} ${y1} L${mx - 8} ${y1} Q${mx} ${y1} ${mx} ${y1 + Math.sign(y2 - y1) * 8} L${mx} ${y2 - Math.sign(y2 - y1) * 8} Q${mx} ${y2} ${mx + 8} ${y2} L${x2} ${y2}`;
+      paths += `<path d="${d}" fill="none" stroke="#a79be3" stroke-width="2" ${dashed ? 'stroke-dasharray="5 5" opacity=".8"' : ""} marker-end="url(#ah)"/>`;
+    }
+    svg.innerHTML = paths;
+  });
+}
+document.fonts.ready.then(() => { drawLinks(); document.body.dataset.ready = "1"; });
+</script>
+</body></html>

@@ -1,4 +1,5 @@
 import { usersWithRoles } from "@/server/notify";
+import { StatStrip } from "@/components/ui/stat-strip";
 import Link from "next/link";
 import { Query } from "@/lib/sb/compat";
 import {
@@ -80,20 +81,25 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   }).sort((a, b) => b.in - a.in) : [];
   return (
     <>
-      <PageHeader eyebrow={<span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">{isAll ? `${ctx.scopeIds.length} églises · Bourgogne-Franche-Comté` : "Tableau de bord"}</span>} title={title} actions={<PeriodFilter value={period.key} from={sp.from} to={sp.to} />} />
+      <PageHeader meta={isAll ? `${ctx.scopeIds.length} églises · Bourgogne-Franche-Comté` : undefined} title={title} actions={<PeriodFilter value={period.key} from={sp.from} to={sp.to} />} />
       {checklist}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {see("offrandes") && <KpiCard label="Argent entré" value={inc.totalProducts} tone="accent" icon={<ArrowDownLeft />} hint={delta(inc.totalProducts, incPrev.totalProducts)} href="/app/offrandes" />}
         {see("depenses") && <KpiCard label="Argent sorti" value={inc.totalCharges} icon={<ArrowUpRight />} hint={delta(inc.totalCharges, incPrev.totalCharges)} href="/app/depenses" />}
         {see("tresorerie") && <KpiCard label="Résultat" value={inc.result} tone={inc.result >= 0 ? "positive" : "negative"} icon={<Scale />} hint={period.label} href="/app/compte-de-resultat" />}
-        {see("tresorerie") && <KpiCard label="Trésorerie disponible" value={balances.total} icon={<PiggyBank />} hint={`Banque ${formatEuro(balances.bankTotal)}`} href="/app/tresorerie" />}
+        {see("tresorerie") && <KpiCard label="Trésorerie" value={balances.total} icon={<PiggyBank />} hint={`Banque ${formatEuro(balances.bankTotal)}`} href="/app/tresorerie" />}
       </div>
-      <div className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-5">
-        {(see("depots") || see("tresorerie")) && <KpiCard label="En caisse" value={balances.cash} tone={balances.cash > 0 ? "warning" : "default"} icon={<Wallet />} href="/app/depots" />}
-        {see("remboursements") && <KpiCard label="Remboursements" value={pendingReimb.length} kind="count" icon={<RotateCcw />} href="/app/remboursements" />}
-        {see("depenses") && <KpiCard label="Dépenses à valider" value={toApprove.length} kind="count" icon={<CheckCheck />} href="/app/a-valider" />}
-        {see("besoins") && <KpiCard label="Besoins" value={funding.length} kind="count" icon={<Lightbulb />} href="/app/besoins" />}
-        {see("citeroyale") && <KpiCard label="Cité Royale" value={cr.length} kind="count" icon={<Crown />} href="/app/cite-royale" hint="en cours" />}
+      <div className="mt-3">
+        <StatStrip items={[
+          ...((see("depots") || see("tresorerie")) ? [{ label: "En caisse", value: balances.cash, kind: "money" as const, tone: "warning" as const, href: "/app/depots" }] : []),
+          ...(see("remboursements") ? [{ label: "Remboursements", value: pendingReimb.length, href: "/app/remboursements" }] : []),
+          // Le trésorier général voit ce qu'il doit valider ; les autres voient leurs dépenses en attente de validation
+          ...(see("depenses") ? [ctx.isGeneralTreasurer || ctx.isRegional
+            ? { label: "Dépenses à valider", value: toApprove.length, href: "/app/a-valider" }
+            : { label: "En validation", value: expenses.filter((e) => e.status === "in_approval" || e.status === "submitted").length, href: "/app/depenses" }] : []),
+          ...(see("besoins") ? [{ label: "Besoins", value: funding.length, href: "/app/besoins" }] : []),
+          ...(see("citeroyale") ? [{ label: "Cité Royale", value: cr.length, href: "/app/cite-royale", hint: "en cours" }] : []),
+        ]} />
       </div>
 
       {isAll && (
@@ -130,7 +136,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
         </Card>
         <Card>
           <CardHeader title={<span className="flex items-center gap-2">À faire{todo.length > 0 && <span className="num rounded-full bg-accent px-2 text-[12px] font-semibold leading-5 text-white">{todo.length}</span>}</span>} />
-          {todo.length === 0 ? <CardBody><p className="text-[14px] text-muted">Tout est à jour. 🙌</p></CardBody> : (
+          {todo.length === 0 ? <CardBody><p className="text-[14px] text-muted">Tout est à jour</p></CardBody> : (
             <ul className="divide-y divide-border border-t border-border">
               {todo.slice(0, 8).map((t, i) => (
                 <li key={i}><Link href={t.href} className="flex items-center gap-3 px-5 py-3 hover:bg-surface">
@@ -149,7 +155,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
         {see("depenses") && <Card><CardHeader title="Dépenses par catégorie" meta={period.label} /><CardBody><Donut data={inc.charges} empty="Aucune dépense payée sur la période" /></CardBody></Card>}
         {see("offrandes") && <Card><CardHeader title="Dons par type" meta={period.label} /><CardBody><Donut data={inc.products} empty="Aucun don sur la période" /></CardBody></Card>}
         <Card>
-          <CardHeader title="Alertes" meta={alerts.length ? undefined : "Aucune alerte"} />
+          <CardHeader title="Alertes" />
           <ul className="space-y-2 px-5 pb-5">
             {alerts.length === 0 && <li className="text-[14px] text-muted">Aucune alerte</li>}
             {alerts.map((a, i) => (

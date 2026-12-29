@@ -50,8 +50,8 @@ export function Donut({ data, empty = "Aucune donnée" }: { data: { label: strin
   const rest = data.slice(7).reduce((a, d) => a + d.cents, 0);
   const rows = rest ? [...top, { label: "Autres", cents: rest }] : top;
   return (
-    <div className="flex flex-col items-center gap-4 sm:flex-row">
-      <div className="relative size-40 shrink-0">
+    <div className="flex flex-col items-center gap-5">
+      <div className="relative size-36 shrink-0">
         <ResponsiveContainer>
           <PieChart>
             <Pie data={rows} dataKey="cents" nameKey="label" innerRadius="64%" outerRadius="100%" paddingAngle={2} stroke="none">
@@ -62,13 +62,13 @@ export function Donut({ data, empty = "Aucune donnée" }: { data: { label: strin
         </ResponsiveContainer>
         <div className="pointer-events-none absolute inset-0 grid place-items-center text-center"><div><p className="text-[11px] text-muted">Total</p><p className="num text-[14px] font-semibold">{formatEuro(total, { short: true })}</p></div></div>
       </div>
-      <ul className="w-full space-y-1.5 text-[13px]">
+      <ul className="w-full divide-y divide-border text-[13px]">
         {rows.map((d, i) => (
-          <li key={d.label} className="flex items-center gap-2">
-            <span className="size-2.5 shrink-0 rounded-full" style={{ background: PALETTE[i % PALETTE.length] }} />
-            <span className="min-w-0 flex-1 truncate">{d.label}</span>
-            <span className="num text-muted">{Math.round((d.cents / total) * 100)} %</span>
-            <span className="num w-24 text-right font-medium">{formatEuro(d.cents, { short: true })}</span>
+          <li key={d.label} className="flex items-center gap-2.5 py-1.5">
+            <span className="size-2 shrink-0 rounded-[2px]" style={{ background: PALETTE[i % PALETTE.length] }} />
+            <span className="min-w-0 flex-1 truncate" title={d.label}>{d.label}</span>
+            <span className="num w-12 shrink-0 whitespace-nowrap text-right text-muted">{Math.round((d.cents / total) * 100)} %</span>
+            <span className="num shrink-0 text-right font-medium">{formatEuro(d.cents, { short: true })}</span>
           </li>
         ))}
       </ul>
