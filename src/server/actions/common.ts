@@ -57,7 +57,7 @@ export async function transitionAction(_: ActionResult | null, fd: FormData): Pr
     if (!t || !canTransition(d.entityType, row.status, d.to)) throw new UserError("Ce changement de statut n'est pas possible.");
     // La validation « église mère » d'une demande Cité Royale est réservée à l'église mère
     if (d.entityType === "cr_request" && row.status === "mother_review") {
-      if (!ctx.isRegional) throw new ForbiddenError("Réservé à l'église mère.");
+      if (!ctx.isRegional && !ctx.isGeneralTreasurer) throw new ForbiddenError("Réservé à l'église mère et au trésorier général.");
     } else if (!canManage(ctx, row.churchId, ENTITY_MODULE[d.entityType])) throw new ForbiddenError();
     if (t.comment === "required" && !d.comment) throw new UserError("Un commentaire est obligatoire pour ce choix.");
     const extra: Record<string, unknown> = { status: d.to };

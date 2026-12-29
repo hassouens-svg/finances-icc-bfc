@@ -15,13 +15,12 @@ const LEVELS: { v: Level; l: string }[] = [{ v: "none", l: "Aucun accès" }, { v
 
 /**
  * Choix des droits : un rôle prêt à l'emploi en un clic, ou « Personnalisé » module par module
- * (Aucun accès / Voir / Gérer) + validation des dépenses.
+ * (Aucun accès / Voir / Gérer). La validation des dépenses appartient au trésorier général.
  */
 export function AccessEditor({ roles = ["treasurer"], allowRemove = false }: { roles?: string[]; allowRemove?: boolean }) {
   const initial = computeAccess(roles);
   const [preset, setPreset] = React.useState<Preset | "none">(initial.preset);
   const [modules, setModules] = React.useState(initial.modules);
-  const [ap, setAp] = React.useState(initial.approve);
   const options: { key: Preset | "none"; label: string; desc: string }[] = [
     ...PRESETS,
     { key: "custom", label: "Personnalisé", desc: "Partir de zéro et choisir module par module ce que la personne voit ou gère" },
@@ -32,7 +31,7 @@ export function AccessEditor({ roles = ["treasurer"], allowRemove = false }: { r
       <input type="hidden" name="preset" value={preset} />
       <div className="grid gap-2 sm:grid-cols-2">
         {options.map((o) => (
-          <button key={o.key} type="button" onClick={() => { if (o.key === "custom" && preset !== "custom") { setModules(Object.fromEntries(MODULES.map((m) => [m.key, "none"])) as typeof modules); setAp({ treasurer: false, pastor: false }); } setPreset(o.key); }} aria-pressed={preset === o.key}
+          <button key={o.key} type="button" onClick={() => { if (o.key === "custom" && preset !== "custom") { setModules(Object.fromEntries(MODULES.map((m) => [m.key, "none"])) as typeof modules); } setPreset(o.key); }} aria-pressed={preset === o.key}
             className={cn("rounded-xl border p-3 text-left transition-colors", preset === o.key ? (o.key === "none" ? "border-danger bg-danger-soft" : "border-accent bg-accent-soft/60") : "border-border hover:bg-surface")}>
             <span className="flex items-center gap-1.5 text-[14px] font-medium">{o.key === "custom" && <SlidersHorizontal className="size-3.5" />}{o.label}</span>
             <span className="mt-0.5 block text-[12px] text-muted">{o.desc}</span>
@@ -57,10 +56,6 @@ export function AccessEditor({ roles = ["treasurer"], allowRemove = false }: { r
               ))}
             </tbody>
           </table>
-          <div className="space-y-1.5 border-t border-border bg-surface px-3 py-2.5">
-            <Checkbox name="ap_treasurer" checked={ap.treasurer} onChange={(e) => setAp({ ...ap, treasurer: e.target.checked })} label="Valide les dépenses à l'étape « Trésorier »" className="text-[13px]" />
-            <Checkbox name="ap_pastor" checked={ap.pastor} onChange={(e) => setAp({ ...ap, pastor: e.target.checked })} label="Valide les dépenses à l'étape « Pasteur / Responsable »" className="text-[13px]" />
-          </div>
         </div>
       )}
     </div>

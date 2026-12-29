@@ -51,7 +51,7 @@ async function submitCr(ctx: Awaited<ReturnType<typeof requireContext>>, cr: CrR
   await patch("cr_requests", cr.$id, { status: to, statusChangedAt: new Date().toISOString() });
   await recordStatus({ id: ctx.user.id, name: ctx.user.name }, cr.churchId, "cr_request", cr.$id, cr.status, to, cr.viaMother ? "Transmise à l'église mère pour validation avant envoi." : null);
   if (to === "mother_review") {
-    const ids = await usersWithRoles("eglise-mere", ["admin"]);
+    const ids = await usersWithRoles("eglise-mere", ["admin", "general_treasurer"]);
     const church = await churchById(cr.churchId);
     await notifyUsers(ids, cr.churchId, { kind: "cr", title: `Demande Cité Royale à valider : ${cr.title}`, body: church.name, link: `/app/cite-royale/${cr.$id}` });
   }
