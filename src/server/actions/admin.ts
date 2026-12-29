@@ -3,7 +3,7 @@ import { z } from "zod";
 import { ID, Query, AppwriteException } from "@/lib/sb/compat";
 import { adminClient, DATABASE_ID } from "@/lib/appwrite/server";
 import { requireContext, assertRegional, assertChurchCreator, assertManage, assertTeam, ForbiddenError } from "../context";
-import { grantAccount, rolesFromForm, setMembership } from "../team";
+import { grantAccount, rolesFromForm, setMembership, addGeneralTreasurer, generalTreasurers, MAX_GENERAL_TREASURERS } from "../team";
 import { run, UserError, formToObject } from "../action";
 import { insert, patch, audit, permsFor, adminGet, adminList, regionPermissions, revalidateApp } from "../data";
 import { issuePasswordToken, randomToken } from "../tokens";
@@ -83,11 +83,17 @@ export async function saveChurchAction(_: ActionResult | null, fd: FormData): Pr
 
     // Accès de l'église : obligatoires à la création, vérifiés AVANT de créer quoi que ce soit
     const raw = formToObject(fd);
-    const acc = z.object({
-      accessName: zText("Le nom du responsable", 160),
-      accessEmail: zEmail().transform((v) => v.toLowerCase()),
-      accessPassword: z.string({ error: "Choisissez un mot de passe." }).min(10, "Le mot de passe doit faire 10 caractères minimum."),
-    }).parse(raw);
+    const person = (p: string, label: string) => z.object({
+      [`${p}Name`]: zText(label, 160),
+      [`${p}Email`]: zEmail().transform((v) => v.toLowerCase()),
+      [`${p}Password`]: z.string({ error: "Choisissez un mot de passe." }).min(10, "Le mot de passe doit faire 10 caractères minimum."),
+    });
+    type Acc = { name: string; email: string; password: string };
+    const pick = (p: string): Acc => { const o = person(p, p === "access" ? "Le nom du responsable" : "Le nom du trésorier").parse(raw) as Record<string, string>; return { name: o[`${p}Name`]!, email: o[`${p}Email`]!, password: o[`${p}Password`]! }; };
+    // Église mère : 1 ou 2 trésoriers généraux, même rang ; autre église : son responsable
+    const accounts: Acc[] = d.isMother ? [pick("tg1"), ...(String(raw.tg2Email ?? "").trim() ? [pick("tg2")] : [])] : [pick("access")];
+    if (accounts.length === 2 && accounts[0]!.email === accounts[1]!.email) throw new UserError("Les deux trésoriers doivent avoir deux emails différents.");
+    if (d.isMother && (await generalTreasurers()).length + accounts.length > MAX_GENERAL_TREASURERS) throw new UserError(`${MAX_GENERAL_TREASURERS} trésoriers généraux au plus : retirez-en un dans Utilisateurs.`);
     if (ctx.allChurches.some((c) => c.refPrefix === d.refPrefix)) throw new UserError(`Le préfixe ${d.refPrefix} est déjà utilisé par une autre église : choisissez-en un autre.`);
     let slug = slugify(d.name) || "eglise";
     if (ctx.allChurches.some((c) => c.slug === slug)) slug = `${slug}-${randomToken(3).toLowerCase()}`;
@@ -109,12 +115,15 @@ export async function saveChurchAction(_: ActionResult | null, fd: FormData): Pr
     revalidateApp({ ref: true });
     // Accès de l'église créé en même temps (responsable de l'église ; pour l'église mère : aussi admin de la région)
     const church = { $id: id, name: d.name, teamId } as Church;
-    const r = await grantAccount({ email: acc.accessEmail, name: acc.accessName, password: acc.accessPassword, church, churchRoles: ["admin"], motherAdmin: d.isMother });
-    await audit(ctx, id, "invite", "user", r.userId, `Accès de l'église créé : ${acc.accessEmail}${d.isMother ? " (responsable + admin église mère)" : " (responsable)"}`);
+    for (const a of accounts) {
+      const r = await grantAccount({ email: a.email, name: a.name, password: a.password, church, churchRoles: ["admin"] });
+      if (d.isMother) await addGeneralTreasurer(r.userId);
+      await audit(ctx, id, "invite", "user", r.userId, `Accès de l'église créé : ${a.email}${d.isMother ? " (trésorier général)" : " (responsable)"}`);
+    }
     revalidateApp({ ref: true });
     return {
       ok: true,
-      message: `Église « ${d.name} » et son accès (${acc.accessEmail}) créés.`,
+      message: d.isMother ? `Église mère « ${d.name} » créée avec ${accounts.length === 2 ? "ses 2 trésoriers généraux" : "son trésorier général"}.` : `Église « ${d.name} » et son accès (${accounts[0]!.email}) créés.`,
       redirect: `/app/admin/eglises/${id}`,
     };
   });
@@ -482,7 +491,8 @@ export async function toggleGeneralTreasurerAction(fd: FormData): Promise<Action
     const cur = (await teams.listMemberships({ teamId: MOTHER_TEAM_ID, queries: [Query.equal("userId", userId), Query.limit(1)] })).memberships[0];
     const roles = cur?.roles ?? [];
     const has = roles.includes(GENERAL_TREASURER_ROLE);
-    await setMembership(MOTHER_TEAM_ID, userId, has ? roles.filter((r) => r !== GENERAL_TREASURER_ROLE) : [...roles, GENERAL_TREASURER_ROLE]);
+    if (has) await setMembership(MOTHER_TEAM_ID, userId, roles.filter((r) => r !== GENERAL_TREASURER_ROLE));
+    else await addGeneralTreasurer(userId);
     await audit(ctx, REGION, "update", "user", userId, `${has ? "Retrait" : "Désignation"} du trésorier général : ${u.email}`);
     revalidateApp({ ref: true });
     return { ok: true, message: has ? `${u.name || u.email} n'est plus trésorier général.` : `${u.name || u.email} est désigné trésorier général : il valide les dépenses de toutes les églises.` };

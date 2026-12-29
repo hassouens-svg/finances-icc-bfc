@@ -239,7 +239,11 @@ create table if not exists "offering_sessions" (
   "lockedAt" timestamptz,
   "lockedBy" text,
   "notes" text,
-  "importBatchId" text
+  "importBatchId" text,
+  "counter1UserId" text,
+  "counter1At" timestamptz,
+  "counter2UserId" text,
+  "counter2At" timestamptz
 );
 create index if not exists "offering_sessions_churchDate" on "offering_sessions" ("churchId", "date");
 create index if not exists "offering_sessions_status" on "offering_sessions" ("status");

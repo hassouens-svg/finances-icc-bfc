@@ -6,7 +6,9 @@ import {
   ArrowDownLeft, ArrowUpRight, Scale, PiggyBank, Wallet, RotateCcw, CheckCheck, Lightbulb, Crown, AlertTriangle, ChevronRight, Building2, Settings,
 } from "lucide-react";
 import { requireContext, churchName, canManage, canApproveAs, canSeeModule } from "@/server/context";
-import { listScoped } from "@/server/data";
+import { listScoped, adminList } from "@/server/data";
+import { ActivityFeed, type ActivityItem } from "@/components/activity-feed";
+import { canManageTeam } from "@/server/context";
 import { getBalances } from "@/server/treasury";
 import { periodFrom, type PeriodParams } from "@/server/period";
 import { computeAlerts } from "@/server/alerts";
@@ -28,7 +30,7 @@ import { chargesOverview } from "@/server/charges";
 import { CoverageCard } from "@/components/charges/coverage-card";
 import { SetupChecklist } from "@/components/admin/church-steps";
 import { BookOpen } from "lucide-react";
-import type { CrRequest, Expense, FundingRequest, OfferingLine, Reimbursement } from "@/lib/types";
+import type { AuditLog, CrRequest, Expense, FundingRequest, OfferingLine, Reimbursement } from "@/lib/types";
 
 export const metadata = { title: "Tableau de bord" };
 
@@ -57,6 +59,18 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
     listScoped<FundingRequest>(ctx, "funding_requests", [Query.equal("status", ["received", "reviewing"]), Query.select(["$id", "churchId", "title", "estimatedCents", "status"])]),
     listScoped<CrRequest>(ctx, "cr_requests", [Query.equal("status", ["draft", "mother_review", "initiated", "sent", "pending", "approved", "received_partial"]), Query.equal("archived", false), Query.select(["$id", "churchId", "status"])]),
   ]);
+  const ENTITY_HREF: Record<string, (id: string) => string> = {
+    expense: (id) => `/app/depenses/${id}`, offering_session: (id) => `/app/offrandes/${id}`, deposit: (id) => `/app/depots/${id}`,
+    reimbursement: (id) => `/app/remboursements/${id}`, funding_request: (id) => `/app/besoins/${id}`, cr_request: (id) => `/app/cite-royale/${id}`,
+  };
+  const activityChurches = ctx.scopeIds.filter((id) => ctx.isSuperAdmin || ctx.isGeneralTreasurer || ctx.isRegional || canManageTeam(ctx, id));
+  const activity: ActivityItem[] = activityChurches.length
+    ? (await adminList<AuditLog>("audit_logs", [
+        Query.equal("churchId", activityChurches),
+        Query.equal("entityType", ["expense", "offering_session", "deposit", "reimbursement", "funding_request", "cr_request", "recurring_charge", "import", "period", "bank_statement", "donor"]),
+        Query.orderDesc("$createdAt"), Query.limit(12),
+      ])).map((a) => ({ id: a.$id, at: a.$createdAt, actor: a.actorName ?? "—", text: a.summary ?? a.action, church: churchName(ctx, a.churchId), href: a.entityId && ENTITY_HREF[a.entityType] ? ENTITY_HREF[a.entityType]!(a.entityId) : undefined }))
+    : [];
   const inc = incomeStatement(lines, expenses, period.from, period.to);
   const incPrev = incomeStatement(lines, expenses, prev.from, prev.to);
   const flows = monthlyFlows(movements, last12Months());
@@ -150,6 +164,8 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
           )}
         </Card>
       </div>
+
+      {activityChurches.length > 0 && <div className="mt-5"><ActivityFeed items={activity} showChurch={isAll} /></div>}
 
       <div className="mt-5 grid gap-5 lg:grid-cols-3">
         {see("depenses") && <Card><CardHeader title="Dépenses par catégorie" meta={period.label} /><CardBody><Donut data={inc.charges} empty="Aucune dépense payée sur la période" /></CardBody></Card>}

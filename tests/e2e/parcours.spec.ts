@@ -59,11 +59,22 @@ test("offrandes : saisie enveloppe par enveloppe, enregistrement automatique, ba
   await page.reload();
   await expect(page.getByText("Enveloppes saisies (3)")).toBeVisible();
 
-  // comptage à deux puis validation
-  await page.fill("#c1", "Marie Diallo"); await page.fill("#c2", "Jean Petit");
+  // comptage à deux : chaque compteur confirme depuis son propre compte
   await page.fill("#cc", "370,50"); await page.fill("#cq", "150"); await page.locator("#cq").blur();
   await expect(page.getByText("Comptage conforme à la saisie")).toBeVisible();
   await expect(saved).toBeVisible();
+  const saisieUrl = page.url();
+  await page.getByRole("button", { name: "Je confirme ce comptage" }).click();
+  await toast(page, /second compteur confirme/);
+  await expect(page.getByText("Josué Ilunga").first()).toBeVisible();
+  await expect(page.getByRole("button", { name: "Je confirme ce comptage" })).toHaveCount(0); // pas deux fois le même compte
+  await page.getByRole("button", { name: "Valider la séance" }).filter({ visible: true }).first().click();
+  await toast(page, /confirmé par deux compteurs/);
+  // le second compteur, depuis son compte
+  await login(page, "mere@example.com");
+  await page.goto(saisieUrl);
+  await page.getByRole("button", { name: "Je confirme ce comptage" }).click();
+  await toast(page, /confirmé par les deux compteurs/);
   await page.getByRole("button", { name: "Valider la séance" }).filter({ visible: true }).first().click();
   await page.waitForURL(/\/app\/offrandes\/(?!nouvelle)[\w]+$/);
   await expect(page.getByText("Comptage conforme").filter({ visible: true }).first()).toBeVisible();

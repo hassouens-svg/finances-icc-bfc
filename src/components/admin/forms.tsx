@@ -81,8 +81,8 @@ function ChurchNameCityPrefix({ church, cities }: { church?: { name: string; cit
   );
 }
 
-/** Accès de l'église, créés en même temps qu'elle (obligatoires). */
-function ChurchAccessFields() {
+/** Un compte créé avec l'église : nom, email, mot de passe (généré au besoin). */
+function AccountFields({ prefix, title, nameLabel, required = true }: { prefix: string; title: string; nameLabel: string; required?: boolean }) {
   const [pwd, setPwd] = React.useState("");
   const gen = () => {
     const a = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
@@ -91,23 +91,22 @@ function ChurchAccessFields() {
   };
   return (
     <div className="space-y-3 rounded-xl border border-accent/25 bg-accent-soft/40 p-3.5">
-      <div>
-        <p className="text-[14px] font-medium">Accès de l&apos;église</p>
-      </div>
+      <p className="text-[14px] font-medium">{title}{!required && <span className="ml-1 font-normal text-muted">(facultatif)</span>}</p>
       <div className="grid gap-3 sm:grid-cols-2">
-        <FieldErr name="accessName" label="Nom du responsable"><Input id="accessName" name="accessName" placeholder="Prénom Nom" required /></FieldErr>
-        <FieldErr name="accessEmail" label="Email de connexion"><Input id="accessEmail" name="accessEmail" type="email" placeholder="eglise.besancon@…" required /></FieldErr>
+        <FieldErr name={`${prefix}Name`} label={nameLabel}><Input id={`${prefix}Name`} name={`${prefix}Name`} placeholder="Prénom Nom" required={required} /></FieldErr>
+        <FieldErr name={`${prefix}Email`} label="Email de connexion"><Input id={`${prefix}Email`} name={`${prefix}Email`} type="email" placeholder="prenom.nom@…" required={required} /></FieldErr>
       </div>
-      <FieldErr name="accessPassword" label="Mot de passe" hint={<>10 caractères minimum, à transmettre au responsable. <button type="button" onClick={gen} className="font-medium text-accent underline-offset-2 hover:underline">Générer un mot de passe</button></>}>
-        <Input id="accessPassword" name="accessPassword" type="text" autoComplete="off" value={pwd} onChange={(e) => setPwd(e.target.value)} minLength={10} required />
+      <FieldErr name={`${prefix}Password`} label="Mot de passe" hint={<>10 caractères minimum. <button type="button" onClick={gen} className="font-medium text-accent underline-offset-2 hover:underline">Générer un mot de passe</button></>}>
+        <Input id={`${prefix}Password`} name={`${prefix}Password`} type="text" autoComplete="off" value={pwd} onChange={(e) => setPwd(e.target.value)} minLength={10} required={required} />
       </FieldErr>
     </div>
   );
 }
 
 export function ChurchDialog({
-  church, cities, isSuperAdmin,
-}: { church?: { id: string; name: string; cityId?: string | null; address?: string | null; pastorName?: string | null; refPrefix: string; isMother: boolean; allowLocalLists: boolean; logoUrl?: string | null }; cities: Opt[]; isSuperAdmin: boolean }) {
+  church, cities, isSuperAdmin, defaultMother = false,
+}: { church?: { id: string; name: string; cityId?: string | null; address?: string | null; pastorName?: string | null; refPrefix: string; isMother: boolean; allowLocalLists: boolean; logoUrl?: string | null }; cities: Opt[]; isSuperAdmin: boolean; defaultMother?: boolean }) {
+  const [mother, setMother] = React.useState(church?.isMother ?? (isSuperAdmin && defaultMother));
   return (
     <FormDialog
       trigger={church ? <><Pencil /> Modifier</> : <><Plus /> Nouvelle église</>}
@@ -118,13 +117,22 @@ export function ChurchDialog({
     >
       {church && <input type="hidden" name="id" value={church.id} />}
       <ChurchNameCityPrefix church={church} cities={cities} />
-      {!church && <ChurchAccessFields />}
+      {isSuperAdmin && (
+        <div className="rounded-xl bg-surface p-3.5">
+          <Checkbox name="isMother" label="Église mère régionale (pilote les autres églises)" checked={mother} onChange={(e) => setMother(e.target.checked)} />
+        </div>
+      )}
+      {!church && (mother ? (
+        <>
+          <AccountFields key="tg1" prefix="tg1" title="Trésorier général" nameLabel="Nom du trésorier" />
+          <AccountFields key="tg2" prefix="tg2" title="Second trésorier général" nameLabel="Nom du trésorier" required={false} />
+        </>
+      ) : <AccountFields key="access" prefix="access" title="Accès de l'église" nameLabel="Nom du responsable" />)}
       <FieldErr name="address" label="Adresse" optional><Input id="address" name="address" defaultValue={church?.address ?? ""} /></FieldErr>
       <FieldErr name="pastorName" label="Pasteur / responsable" optional><Input id="pastorName" name="pastorName" defaultValue={church?.pastorName ?? ""} /></FieldErr>
       <LogoPicker current={church?.logoUrl} />
       <div className="space-y-2.5 rounded-xl bg-surface p-3.5">
         <Checkbox name="allowLocalLists" label="Autoriser cette église à ajouter ses propres catégories et types" defaultChecked={church?.allowLocalLists ?? true} />
-        {isSuperAdmin && <Checkbox name="isMother" label="Église mère régionale (pilote les autres églises)" defaultChecked={church?.isMother} />}
       </div>
     </FormDialog>
   );

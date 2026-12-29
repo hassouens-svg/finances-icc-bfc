@@ -73,7 +73,8 @@ export default async function SessionPage({ params }: { params: Promise<{ id: st
             <CardHeader title="Comptage sécurisé" />
             <CardBody>
               <DetailList items={[
-                ["Compteur 1", s.counter1Name], ["Compteur 2", s.counter2Name],
+                ["Compteur 1", s.counter1Name ? `${s.counter1Name}${s.counter1At ? ` · ${formatDateTime(s.counter1At)}` : ""}` : "—"],
+                ["Compteur 2", s.counter2Name ? `${s.counter2Name}${s.counter2At ? ` · ${formatDateTime(s.counter2At)}` : ""}` : "—"],
                 ["Espèces comptées", <span key="a" className="num">{formatEuro(s.countedCashCents)}</span>],
                 ["Chèques comptés", <span key="b" className="num">{formatEuro(s.countedChequeCents)}</span>],
                 ["Verrouillée le", s.lockedAt ? formatDateTime(s.lockedAt) : "—"],

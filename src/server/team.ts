@@ -1,7 +1,7 @@
 import "server-only";
 import { ID, Query } from "@/lib/sb/compat";
 import { adminClient } from "@/lib/appwrite/server";
-import { MOTHER_TEAM_ID } from "@/lib/schema";
+import { MOTHER_TEAM_ID, GENERAL_TREASURER_ROLE } from "@/lib/schema";
 import { MODULES, rolesFor, ALLOWED_ROLE, type Level, type ModuleKey, type Preset } from "@/lib/access";
 import { issuePasswordToken, randomToken } from "./tokens";
 import { sendEmail, emailLayout } from "./notify";
@@ -66,4 +66,23 @@ export async function grantAccount(opts: {
     });
   }
   return { userId, isNew, link };
+}
+
+export const MAX_GENERAL_TREASURERS = 2;
+
+/** Personnes ayant le rôle de trésorier général (équipe de l'église mère). */
+export async function generalTreasurers() {
+  const { teams } = adminClient();
+  const ms = (await teams.listMemberships({ teamId: MOTHER_TEAM_ID, queries: [Query.limit(100)] })).memberships;
+  return ms.filter((m) => m.roles.includes(GENERAL_TREASURER_ROLE));
+}
+
+/** Donne le rôle de trésorier général (2 au plus, même rang). */
+export async function addGeneralTreasurer(userId: string) {
+  const { teams } = adminClient();
+  const current = await generalTreasurers();
+  if (current.some((m) => m.userId === userId)) return;
+  if (current.length >= MAX_GENERAL_TREASURERS) throw new UserError(`Il y a déjà ${MAX_GENERAL_TREASURERS} trésoriers généraux : retirez-en un avant d'en désigner un autre.`);
+  const cur = (await teams.listMemberships({ teamId: MOTHER_TEAM_ID, queries: [Query.equal("userId", userId), Query.limit(1)] })).memberships[0];
+  await setMembership(MOTHER_TEAM_ID, userId, [...(cur?.roles ?? []), GENERAL_TREASURER_ROLE]);
 }

@@ -22,10 +22,10 @@ export default async function ChurchesPage() {
         back={{ href: "/app/admin", label: "Administration" }}
         title="Villes & églises"
         description="L'église mère pilote les églises filles. Chaque église ne voit que ses propres données."
-        actions={<><CityDialog /><ChurchDialog cities={cities} isSuperAdmin={ctx.isSuperAdmin} /></>}
+        actions={<><CityDialog /><ChurchDialog cities={cities} isSuperAdmin={ctx.isSuperAdmin} defaultMother={!ctx.motherChurch} /></>}
       />
       {ctx.cities.length === 0 ? (
-        <EmptyState icon={<MapPin />} title="Créez votre première église" description="Commencez par l'église mère (ex. ICC Dijon) avec son logo : la ville se crée en même temps." action={<ChurchDialog cities={cities} isSuperAdmin={ctx.isSuperAdmin} />} />
+        <EmptyState icon={<MapPin />} title="Créez votre première église" description="Commencez par l'église mère (ex. ICC Dijon) avec son logo : la ville se crée en même temps." action={<ChurchDialog cities={cities} isSuperAdmin={ctx.isSuperAdmin} defaultMother={!ctx.motherChurch} />} />
       ) : (
         <div className="space-y-6">
           {ctx.cities.map((city) => {

@@ -15,7 +15,7 @@ import { formatEuro, parseEuroToCents, centsToInput } from "@/lib/format";
 import { METHOD_LABELS } from "@/lib/status";
 import { sessionTotals } from "@/lib/finance";
 import {
-  addLinesAction, updateLineAction, deleteLineAction, saveSessionMetaAction, validateSessionAction,
+  addLinesAction, updateLineAction, deleteLineAction, saveSessionMetaAction, validateSessionAction, confirmCountAction,
   type SavedLine, type EntryInput, type SessionMeta,
 } from "@/server/actions/offerings";
 
@@ -33,9 +33,10 @@ function useLocal<T>(key: string, initial: T) {
 }
 
 export function EnvelopeEntry({
-  session, initialLines, donationTypes, services, initialDonors,
+  session, initialLines, donationTypes, services, initialDonors, currentUserId,
 }: {
-  session: { id: string; reference: string; churchName: string; date: string; serviceId?: string | null; counter1Name?: string | null; counter2Name?: string | null; countedCashCents: number; countedChequeCents: number; notes?: string | null };
+  session: { id: string; reference: string; churchName: string; date: string; serviceId?: string | null; counter1Name?: string | null; counter2Name?: string | null; counter1UserId?: string | null; counter2UserId?: string | null; counter1At?: string | null; counter2At?: string | null; countedCashCents: number; countedChequeCents: number; notes?: string | null };
+  currentUserId: string;
   initialLines: SavedLine[];
   donationTypes: Opt[];
   services: Opt[];
@@ -63,8 +64,9 @@ export function EnvelopeEntry({
   // En-tête & comptage (enregistrement automatique)
   const [date, setDate] = React.useState(session.date);
   const [serviceId, setServiceId] = React.useState(session.serviceId ?? "");
-  const [c1, setC1] = React.useState(session.counter1Name ?? "");
-  const [c2, setC2] = React.useState(session.counter2Name ?? "");
+  const confirmedBy = [session.counter1UserId, session.counter2UserId].filter(Boolean);
+  const iConfirmed = confirmedBy.includes(currentUserId);
+  const [confirming, startConfirm] = React.useTransition();
   const [countedCash, setCountedCash] = React.useState(session.countedCashCents ? centsToInput(session.countedCashCents) : "");
   const [countedCheque, setCountedCheque] = React.useState(session.countedChequeCents ? centsToInput(session.countedChequeCents) : "");
   const [validating, startValidate] = React.useTransition();
@@ -204,7 +206,7 @@ export function EnvelopeEntry({
   const validate = () => {
     if (saving > 0 || lines.some((l) => l.state === "saving")) return toast.info("Patientez : les dernières enveloppes s'enregistrent.");
     if (failed) return toast.error("Certaines enveloppes n'ont pas été enregistrées : réessayez-les ou supprimez-les.");
-    if (!c1.trim() || !c2.trim()) return toast.error("Indiquez le nom des deux compteurs.");
+    if (confirmedBy.length < 2) return toast.error("Le comptage doit être confirmé par deux compteurs, chacun depuis son compte.");
     if (t.cash + t.cheque > 0 && !countedFilled) return toast.error("Renseignez le montant compté (espèces et chèques).");
     if (countedFilled && t.gap !== 0 && !window.confirm(`Écart de ${formatEuro(t.gap, { sign: true })} entre le comptage et la saisie. Valider quand même ? L'écart sera signalé.`)) return;
     startValidate(async () => {
@@ -356,14 +358,36 @@ export function EnvelopeEntry({
         <Card>
           <CardHeader title="3. Comptage sécurisé" description="À la fin : deux personnes recomptent ensemble espèces et chèques." />
           <CardBody className="grid gap-4 sm:grid-cols-2">
-            <Field label="Compteur 1"><Input id="c1" value={c1} onChange={(e) => setC1(e.target.value)} onBlur={() => saveMeta({ counter1Name: c1 || null })} placeholder="Nom et prénom" /></Field>
-            <Field label="Compteur 2"><Input id="c2" value={c2} onChange={(e) => setC2(e.target.value)} onBlur={() => saveMeta({ counter2Name: c2 || null })} placeholder="Nom et prénom" /></Field>
             <Field label="Espèces comptées" hint={`Saisi : ${formatEuro(t.cash)}`}>
-              <AmountInput id="cc" value={countedCash} onChange={(e) => setCountedCash(e.target.value)} onBlur={() => saveMeta({ countedCashCents: parseEuroToCents(countedCash) || 0 })} />
+              <AmountInput id="cc" value={countedCash} onChange={(e) => setCountedCash(e.target.value)} onBlur={() => { const v = parseEuroToCents(countedCash) || 0; if (v === session.countedCashCents) return; void saveMeta({ countedCashCents: v }).then(() => { if (confirmedBy.length) { toast.info("Montant modifié : le comptage doit être confirmé à nouveau."); router.refresh(); } }); }} />
             </Field>
             <Field label="Chèques comptés" hint={`Saisi : ${formatEuro(t.cheque)}`}>
-              <AmountInput id="cq" value={countedCheque} onChange={(e) => setCountedCheque(e.target.value)} onBlur={() => saveMeta({ countedChequeCents: parseEuroToCents(countedCheque) || 0 })} />
+              <AmountInput id="cq" value={countedCheque} onChange={(e) => setCountedCheque(e.target.value)} onBlur={() => { const v = parseEuroToCents(countedCheque) || 0; if (v === session.countedChequeCents) return; void saveMeta({ countedChequeCents: v }).then(() => { if (confirmedBy.length) { toast.info("Montant modifié : le comptage doit être confirmé à nouveau."); router.refresh(); } }); }} />
             </Field>
+            {/* Empreinte des deux compteurs : chacun confirme depuis son compte */}
+            <div className="grid gap-2 sm:col-span-2 sm:grid-cols-2">
+              {([[1, session.counter1Name, session.counter1At, session.counter1UserId], [2, session.counter2Name, session.counter2At, session.counter2UserId]] as const).map(([n, who, at, uid]) => (
+                <div key={n} className={cn("flex items-center gap-3 rounded-xl border px-3.5 py-3", uid ? "border-success/30 bg-success-soft" : "border-dashed border-border")}>
+                  {uid ? <CheckCircle2 className="size-5 shrink-0 text-success" /> : <span className="num grid size-5 shrink-0 place-items-center rounded-full border border-border text-[11px] text-muted">{n}</span>}
+                  <div className="min-w-0 flex-1">
+                    <p className="text-[12.5px] text-muted">Compteur {n}</p>
+                    <p className="truncate text-[14px] font-medium">{uid ? who : "En attente de confirmation"}</p>
+                    {uid && at && <p className="num text-[12px] text-muted">{new Date(at).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" })}</p>}
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div className="sm:col-span-2">
+              {confirmedBy.length < 2 && !iConfirmed ? (
+                <Button type="button" variant="secondary" className="w-full" disabled={confirming || !countedFilled} onClick={() => startConfirm(async () => {
+                  await queue.current;
+                  const r = await confirmCountAction(session.id);
+                  if (r.ok) { toast.success(r.message); router.refresh(); } else toast.error(r.error);
+                })}>{confirming ? <Loader2 className="animate-spin" /> : <CheckCircle2 />} Je confirme ce comptage</Button>
+              ) : confirmedBy.length < 2 ? (
+                <p className="rounded-xl bg-surface px-3.5 py-2.5 text-[13px] text-muted">Le second compteur ouvre cette séance depuis son propre compte et confirme.</p>
+              ) : null}
+            </div>
             {countedFilled && (
               <div className={cn("flex items-center gap-2 rounded-xl px-3 py-2.5 text-[13px] font-medium sm:col-span-2", t.gap === 0 ? "bg-success-soft text-success" : "bg-warning-soft text-warning")}>
                 {t.gap === 0 ? <CheckCircle2 className="size-4" /> : <AlertTriangle className="size-4" />}

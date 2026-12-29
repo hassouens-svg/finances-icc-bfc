@@ -225,9 +225,29 @@ export async function saveSessionMetaAction(sessionId: string, input: SessionMet
       data.serviceId = sv?.$id ?? null;
       data.serviceName = sv?.name ?? "Culte";
     }
-    for (const k of ["counter1Name", "counter2Name", "countedCashCents", "countedChequeCents", "notes"] as const) if (m[k] !== undefined) data[k] = m[k];
+    for (const k of ["countedCashCents", "countedChequeCents", "notes"] as const) if (m[k] !== undefined) data[k] = m[k];
+    // Les montants comptés changent : les confirmations déjà données ne valent plus
+    const amountsChanged = (m.countedCashCents !== undefined && m.countedCashCents !== s.countedCashCents) || (m.countedChequeCents !== undefined && m.countedChequeCents !== s.countedChequeCents);
+    if (amountsChanged && (s.counter1UserId || s.counter2UserId)) Object.assign(data, { counter1UserId: null, counter1Name: null, counter1At: null, counter2UserId: null, counter2Name: null, counter2At: null });
     if (Object.keys(data).length) await patch("offering_sessions", s.$id, data);
     return { ok: true };
+  });
+}
+
+/** Comptage à deux : chaque compteur confirme depuis son propre compte (nom, compte et heure enregistrés). */
+export async function confirmCountAction(sessionId: string): Promise<ActionResult> {
+  return run(async () => {
+    const ctx = await requireContext();
+    const s = await draftSession(ctx, sessionId);
+    if (!s.countedCashCents && !s.countedChequeCents) throw new UserError("Renseignez d'abord les montants comptés (espèces et chèques).");
+    if (s.counter1UserId === ctx.user.id || s.counter2UserId === ctx.user.id) throw new UserError("Vous avez déjà confirmé ce comptage : le second compteur doit confirmer depuis son propre compte.");
+    const now = new Date().toISOString();
+    const slot = !s.counter1UserId ? 1 : !s.counter2UserId ? 2 : 0;
+    if (!slot) throw new UserError("Le comptage est déjà confirmé par deux personnes.");
+    await patch("offering_sessions", s.$id, slot === 1 ? { counter1UserId: ctx.user.id, counter1Name: ctx.user.name, counter1At: now } : { counter2UserId: ctx.user.id, counter2Name: ctx.user.name, counter2At: now });
+    await audit(ctx, s.churchId, "validate", "offering_session", s.$id, `Comptage de la séance ${s.reference} confirmé par ${ctx.user.name} (compteur ${slot})`);
+    revalidateApp();
+    return { ok: true, message: slot === 1 ? "Comptage confirmé. Le second compteur confirme depuis son compte." : "Comptage confirmé par les deux compteurs." };
   });
 }
 
@@ -238,8 +258,8 @@ export async function validateSessionAction(sessionId: string): Promise<ActionRe
     const s = await draftSession(ctx, sessionId);
     const lines = await adminList<OfferingLine>("offering_lines", [Query.equal("sessionId", s.$id)]);
     if (!lines.length) throw new UserError("Ajoutez au moins une enveloppe avant de valider.");
-    if (!s.counter1Name || !s.counter2Name) throw new UserError("Le comptage sécurisé exige le nom des deux compteurs.");
-    if (s.counter1Name.trim().toLowerCase() === s.counter2Name.trim().toLowerCase()) throw new UserError("Les deux compteurs doivent être deux personnes différentes.");
+    if (!s.counter1UserId || !s.counter2UserId) throw new UserError("Le comptage doit être confirmé par deux compteurs, chacun depuis son compte.");
+    if (s.counter1UserId === s.counter2UserId) throw new UserError("Les deux compteurs doivent être deux personnes différentes.");
     const totals = sessionTotals(lines, s.countedCashCents, s.countedChequeCents);
     if (totals.cash + totals.cheque > 0 && s.countedCashCents + s.countedChequeCents === 0) throw new UserError("Renseignez le montant compté (espèces et chèques).");
     const lk = await getLookups(s.churchId);

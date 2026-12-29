@@ -161,6 +161,8 @@ export const TABLES: TableDef[] = [
       ...church, str("reference", 30, true), date("date", true), id("serviceId"), str("serviceName", 120), str("counter1Name", 120),
       str("counter2Name", 120), int("countedCashCents", false, 0), int("countedChequeCents", false, 0), int("enteredTotalCents", false, 0),
       int("gapCents", false, 0), en("status", SESSION_STATUSES, "draft"), date("lockedAt"), id("lockedBy"), text("notes"), id("importBatchId"),
+      // Empreinte du comptage à deux : chaque compteur confirme depuis son propre compte
+      id("counter1UserId"), date("counter1At"), id("counter2UserId"), date("counter2At"),
     ],
     indexes: [idx("churchDate", "churchId", "date"), idx("status", "status"), idx("importBatch", "importBatchId")],
   },

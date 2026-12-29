@@ -21,11 +21,12 @@ export default async function EntryPage({ params }: { params: Promise<{ id: stri
     <>
       <PageHeader module={4} help="offrandes" back={{ href: "/app/offrandes", label: "Dons & offrandes" }} title={`${s.serviceName ?? "Culte"} du ${formatDate(s.date)}`} description="Saisie au fil de l'eau : chaque enveloppe est enregistrée immédiatement." />
       <EnvelopeEntry
-        session={{ id: s.$id, reference: s.reference, churchName: churchName(ctx, s.churchId), date: toDateInput(s.date), serviceId: s.serviceId, counter1Name: s.counter1Name, counter2Name: s.counter2Name, countedCashCents: s.countedCashCents, countedChequeCents: s.countedChequeCents, notes: s.notes }}
+        session={{ id: s.$id, reference: s.reference, churchName: churchName(ctx, s.churchId), date: toDateInput(s.date), serviceId: s.serviceId, counter1Name: s.counter1Name, counter2Name: s.counter2Name, counter1UserId: s.counter1UserId, counter2UserId: s.counter2UserId, counter1At: s.counter1At, counter2At: s.counter2At, countedCashCents: s.countedCashCents, countedChequeCents: s.countedChequeCents, notes: s.notes }}
         initialLines={lines.map((l) => ({ id: l.$id, donationTypeId: l.donationTypeId ?? "", donationTypeName: l.donationTypeName ?? "", amountCents: l.amountCents, method: l.method, anonymous: l.anonymous, donorId: l.donorId ?? null, donorName: l.donorName ?? null, chequeRef: l.chequeRef ?? null }))}
         donationTypes={data.donationTypes}
         services={data.services}
         initialDonors={data.donors}
+        currentUserId={ctx.user.id}
       />
     </>
   );

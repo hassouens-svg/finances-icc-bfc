@@ -61,6 +61,7 @@ export type OfferingSession = ChurchScoped & {
   reference: string; date: string; serviceId?: string | null; serviceName?: string | null; counter1Name?: string | null; counter2Name?: string | null;
   countedCashCents: number; countedChequeCents: number; enteredTotalCents: number; gapCents: number; status: SessionStatus;
   lockedAt?: string | null; lockedBy?: string | null; notes?: string | null; importBatchId?: string | null;
+  counter1UserId?: string | null; counter1At?: string | null; counter2UserId?: string | null; counter2At?: string | null;
 };
 export type OfferingLine = ChurchScoped & {
   sessionId: string; date: string; donationTypeId?: string | null; donationTypeName?: string | null; donorId?: string | null; donorName?: string | null;
