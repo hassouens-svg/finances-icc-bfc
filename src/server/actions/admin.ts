@@ -288,7 +288,7 @@ export async function resendInviteAction(fd: FormData): Promise<ActionResult> {
     const { users } = adminClient();
     const u = await users.get({ userId });
     const link = await issuePasswordToken(userId, "invite");
-    await sendEmail({ to: u.email, subject: "Votre accès à ICC BFC Finances", html: emailLayout("Activez votre compte", `<p>Bonjour ${u.name},</p><p>Voici un nouveau lien pour choisir votre mot de passe.</p>`, { label: "Choisir mon mot de passe", url: link }) });
+    await sendEmail({ to: u.email, subject: "Votre accès à ICC BFC Finance", html: emailLayout("Activez votre compte", `<p>Bonjour ${u.name},</p><p>Voici un nouveau lien pour choisir votre mot de passe.</p>`, { label: "Choisir mon mot de passe", url: link }) });
     return { ok: true, message: "Nouveau lien généré.", data: { link } };
   });
 }

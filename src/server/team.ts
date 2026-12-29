@@ -61,8 +61,8 @@ export async function grantAccount(opts: {
     link = await issuePasswordToken(userId, "invite");
     await sendEmail({
       to: opts.email,
-      subject: "Votre accès à ICC BFC Finances",
-      html: emailLayout("Vous êtes invité(e) sur ICC BFC Finances", `<p>Bonjour ${opts.name},</p><p>Un accès a été créé pour vous${opts.church ? ` pour l'église <b>${opts.church.name}</b>` : ""}. Cliquez sur le bouton pour choisir votre mot de passe (lien valable 7 jours).</p>`, { label: "Activer mon compte", url: link }),
+      subject: "Votre accès à ICC BFC Finance",
+      html: emailLayout("Vous êtes invité(e) sur ICC BFC Finance", `<p>Bonjour ${opts.name},</p><p>Un accès a été créé pour vous${opts.church ? ` pour l'église <b>${opts.church.name}</b>` : ""}. Cliquez sur le bouton pour choisir votre mot de passe (lien valable 7 jours).</p>`, { label: "Activer mon compte", url: link }),
     });
   }
   return { userId, isNew, link };
