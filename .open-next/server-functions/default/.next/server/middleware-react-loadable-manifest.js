@@ -1,1 +1,0 @@
-self.__REACT_LOADABLE_MANIFEST='{"../node_modules/appwrite/dist/esm/sdk.js -> buffer":{"id":81029,"files":["static/chunks/1029.9796db7d5a0b307c.js"]},"../node_modules/appwrite/dist/esm/sdk.js -> mqtt":{"id":41303,"files":["static/chunks/147e179b.12999c983f189dcd.js"]}}';

@@ -1,1 +1,0 @@
-"use strict";exports.id=6832,exports.ids=[6832],exports.modules={96832:(a,b,c)=>{c.d(b,{getAttachments:()=>f});var d=c(54466),e=c(19977);async function f(a,b){return(0,e.adminList)("attachments",[d.Query.equal("entityType",a),d.Query.equal("entityId",b)])}}};
