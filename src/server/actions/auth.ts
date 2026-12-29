@@ -55,7 +55,7 @@ export async function requestResetAction(_: ActionResult | null, fd: FormData): 
       const link = await issuePasswordToken(u.$id, "reset");
       await sendEmail({
         to: email,
-        subject: "Réinitialiser votre mot de passe — ICC BFC Finances",
+        subject: "Réinitialiser votre mot de passe — ICC BFC Finance",
         html: emailLayout("Réinitialiser votre mot de passe", `<p>Bonjour ${u.name || ""},</p><p>Cliquez sur le bouton ci-dessous pour choisir un nouveau mot de passe. Ce lien est valable 2 heures.</p>`, { label: "Choisir un mot de passe", url: link }),
       });
     }

@@ -4,26 +4,33 @@ import { insert } from "./data";
 
 const APP = () => process.env.APP_URL ?? "http://localhost:3000";
 
+/** Modèle des e-mails transactionnels : sobre, lisible sur téléphone, aux couleurs de l'application. */
 export function emailLayout(title: string, bodyHtml: string, cta?: { label: string; url: string }, badge?: string) {
-  return `<!doctype html><html lang="fr"><body style="margin:0;background:#FAFAFA;font-family:-apple-system,Segoe UI,Inter,Arial,sans-serif;color:#0A0A0A">
-<table width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:32px 16px">
-<table width="560" cellpadding="0" cellspacing="0" style="max-width:560px;background:#fff;border:1px solid #EAEAEE;border-radius:16px">
-<tr><td style="padding:24px 28px 0"><div style="display:inline-block;background:#6D28D9;color:#fff;font-weight:700;border-radius:10px;padding:6px 10px;font-size:13px">ICC BFC</div></td></tr>
-<tr><td style="padding:20px 28px 8px"><h1 style="font-size:20px;margin:0 0 8px">${title}</h1>
-${badge ? `<span style="display:inline-block;background:#F3EEFF;color:#4C1D95;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:600">${badge}</span>` : ""}
-<div style="font-size:15px;line-height:1.6;color:#0A0A0A">${bodyHtml}</div></td></tr>
-${cta ? `<tr><td style="padding:12px 28px 28px"><a href="${cta.url}" style="display:inline-block;background:#6D28D9;color:#fff;text-decoration:none;border-radius:12px;padding:12px 18px;font-weight:600;font-size:14px">${cta.label}</a></td></tr>` : ""}
-<tr><td style="padding:16px 28px;border-top:1px solid #EAEAEE;color:#6B6B76;font-size:12px">Impact Centre Chrétien — Bourgogne-Franche-Comté · Message automatique</td></tr>
+  return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
+<body style="margin:0;background:#F7F8FA;font-family:Inter,-apple-system,'Segoe UI',Arial,sans-serif;color:#111827;-webkit-font-smoothing:antialiased">
+<table width="100%" cellpadding="0" cellspacing="0" role="presentation"><tr><td align="center" style="padding:32px 16px">
+<table width="560" cellpadding="0" cellspacing="0" role="presentation" style="max-width:560px;width:100%;background:#ffffff;border:1px solid #E5E7EB;border-radius:10px">
+<tr><td style="padding:22px 28px;border-bottom:1px solid #E5E7EB">
+  <span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#5B3CC4;vertical-align:middle"></span>
+  <span style="font-size:14px;font-weight:600;letter-spacing:-0.01em;vertical-align:middle;margin-left:8px">ICC BFC Finance</span>
+</td></tr>
+<tr><td style="padding:26px 28px 6px">
+  <h1 style="font-size:20px;line-height:1.3;font-weight:650;letter-spacing:-0.02em;margin:0 0 10px">${title}</h1>
+  ${badge ? `<span style="display:inline-block;background:#F1EEFB;color:#3F2A8C;border-radius:5px;padding:3px 8px;font-size:12px;font-weight:600;margin-bottom:12px">${badge}</span>` : ""}
+  <div style="font-size:15px;line-height:1.6;color:#1F2937">${bodyHtml}</div>
+</td></tr>
+${cta ? `<tr><td style="padding:14px 28px 28px"><a href="${cta.url}" style="display:inline-block;background:#5B3CC4;color:#ffffff;text-decoration:none;border-radius:6px;padding:11px 18px;font-weight:600;font-size:14px">${cta.label}</a>
+<p style="font-size:12px;color:#6B7280;margin:14px 0 0;line-height:1.5">Si le bouton ne fonctionne pas, copiez ce lien :<br><span style="color:#3F2A8C;word-break:break-all">${cta.url}</span></p></td></tr>` : `<tr><td style="padding:0 28px 22px"></td></tr>`}
+<tr><td style="padding:16px 28px;border-top:1px solid #E5E7EB;color:#6B7280;font-size:12px;line-height:1.5">Impact Centre Chrétien — Bourgogne-Franche-Comté<br>Message automatique, merci de ne pas y répondre.</td></tr>
 </table></td></tr></table></body></html>`;
 }
 
 /**
- * Envoi d'email. Fournisseur : Resend si RESEND_API_KEY est défini, sinon l'email est seulement journalisé
- * (le branchement définitif des emails est prévu dans une phase ultérieure).
+ * Envoi d'email via Resend (RESEND_API_KEY et EMAIL_FROM). Sans clé, l'email est seulement journalisé.
  */
 export async function sendEmail({ to, subject, html }: { to: string; subject: string; html: string }) {
   const key = process.env.RESEND_API_KEY;
-  const from = process.env.EMAIL_FROM ?? "ICC BFC Finances <onboarding@resend.dev>";
+  const from = process.env.EMAIL_FROM ?? "ICC BFC Finance <onboarding@resend.dev>";
   if (!key) {
     console.info(`[email non envoyé — aucun fournisseur] → ${to} : ${subject}`);
     return false;
@@ -34,6 +41,7 @@ export async function sendEmail({ to, subject, html }: { to: string; subject: st
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
       body: JSON.stringify({ from, to, subject, html }),
     });
+    if (!r.ok) console.error(`[email refusé] ${r.status} → ${subject} :`, (await r.text()).slice(0, 300));
     return r.ok;
   } catch (e) {
     console.error("email", e);
