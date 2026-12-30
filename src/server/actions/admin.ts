@@ -104,7 +104,7 @@ export async function saveChurchAction(_: ActionResult | null, fd: FormData): Pr
     let slug = slugify(d.name) || "eglise";
     if (ctx.allChurches.some((c) => c.slug === slug)) slug = `${slug}-${randomToken(3).toLowerCase()}`;
     const teamId = `church-${slug}`.slice(0, 36);
-    await teams.create({ teamId, name: d.name, roles: ["treasurer", "pastor", "reader"] });
+    await teams.create({ teamId, name: d.name, roles: ["treasurer", "pastor", "reader", "counter"] });
     const id = ID.unique();
     await db.createRow({
       databaseId: DATABASE_ID, tableId: "churches", rowId: id,

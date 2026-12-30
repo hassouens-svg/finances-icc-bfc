@@ -2,7 +2,7 @@
 import { z } from "zod";
 import { ID, Query } from "@/lib/sb/compat";
 import { adminClient, DATABASE_ID } from "@/lib/appwrite/server";
-import { requireContext, assertManage, ForbiddenError } from "../context";
+import { requireContext, assertManage, assertRead, ForbiddenError } from "../context";
 import { run, UserError } from "../action";
 import {
   insert, patch, remove, audit, recordStatus, churchReference, assertNotLocked, permsFor, adminGet, adminList, revalidateApp,
@@ -238,7 +238,11 @@ export async function saveSessionMetaAction(sessionId: string, input: SessionMet
 export async function confirmCountAction(sessionId: string): Promise<ActionResult> {
   return run(async () => {
     const ctx = await requireContext();
-    const s = await draftSession(ctx, sessionId);
+    const s = await adminGet<OfferingSession>("offering_sessions", sessionId);
+    if (!s) throw new UserError("Séance introuvable.");
+    assertRead(ctx, s.churchId, "offrandes");
+    if (s.status !== "draft") throw new UserError("Cette séance est déjà validée.");
+    await assertNotLocked(ctx, s.churchId, s.date);
     if (!s.countedCashCents && !s.countedChequeCents) throw new UserError("Renseignez d'abord les montants comptés (espèces et chèques).");
     if (s.counter1UserId === ctx.user.id || s.counter2UserId === ctx.user.id) throw new UserError("Vous avez déjà confirmé ce comptage : le second compteur doit confirmer depuis son propre compte.");
     const now = new Date().toISOString();

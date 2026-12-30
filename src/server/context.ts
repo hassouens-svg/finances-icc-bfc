@@ -73,7 +73,7 @@ export const getContext = cache(async (): Promise<AppContext | null> => {
     const church = allChurches.find((c) => c.teamId === m.teamId);
     if (church) {
       access[church.$id] = computeAccess(m.roles);
-      roles[church.$id] = m.roles.filter((r): r is ChurchRole => ["treasurer", "pastor", "reader"].includes(r));
+      roles[church.$id] = m.roles.filter((r): r is ChurchRole => ["treasurer", "pastor", "reader", "counter"].includes(r));
       if (!roles[church.$id]!.length) roles[church.$id] = ["reader"]; // tout membre a au moins un accès de base
     }
   }

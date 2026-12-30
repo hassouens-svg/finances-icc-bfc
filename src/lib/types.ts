@@ -15,7 +15,7 @@ export type Priority = (typeof PRIORITIES)[number];
 export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
 export type ExpensePayMethod = (typeof EXPENSE_PAY_METHODS)[number];
 export type ApproverRole = (typeof APPROVER_ROLES)[number];
-export type ChurchRole = "treasurer" | "pastor" | "reader";
+export type ChurchRole = "treasurer" | "pastor" | "reader" | "counter";
 
 export type City = Row & { name: string; region?: string | null; archived?: boolean };
 export type Church = Row & {

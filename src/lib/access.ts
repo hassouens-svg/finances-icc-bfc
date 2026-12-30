@@ -18,13 +18,14 @@ export const MODULES = [
 export type ModuleKey = (typeof MODULES)[number]["key"];
 export type Level = "none" | "view" | "edit";
 export type Access = { admin: boolean; modules: Record<ModuleKey, Level>; approve: { treasurer: boolean; pastor: boolean }; preset: Preset };
-export type Preset = "admin" | "treasurer" | "pastor" | "reader" | "custom";
+export type Preset = "admin" | "treasurer" | "pastor" | "reader" | "counter" | "custom";
 
 export const PRESETS: { key: Exclude<Preset, "custom">; label: string; desc: string }[] = [
   { key: "admin", label: "Responsable de l'église", desc: "Tout voir et tout gérer, y compris l'équipe et ses droits" },
   { key: "treasurer", label: "Trésorier", desc: "Gère toutes les finances : offrandes, dépenses, dépôts…" },
   { key: "pastor", label: "Pasteur", desc: "Voit tout et reste informé des dépenses" },
   { key: "reader", label: "Lecteur", desc: "Consultation seule (conseil, auditeur)" },
+  { key: "counter", label: "Compteur", desc: "Confirme le comptage des offrandes depuis son compte" },
 ];
 
 const all = (l: Level) => Object.fromEntries(MODULES.map((m) => [m.key, l])) as Record<ModuleKey, Level>;
@@ -41,16 +42,19 @@ export function computeAccess(roles: string[]): Access {
   if (r.has("treasurer")) { Object.assign(modules, all("edit")); preset = "treasurer"; }
   else if (r.has("pastor")) { Object.assign(modules, all("view")); preset = "pastor"; }
   else if (r.has("reader")) { Object.assign(modules, all("view")); preset = "reader"; }
+  else if (r.has("counter")) { modules.offrandes = "view"; preset = "counter"; }
   for (const m of MODULES) {
     if (r.has(roleEdit(m.key))) modules[m.key] = "edit";
     else if (r.has(roleView(m.key)) && modules[m.key] === "none") modules[m.key] = "view";
   }
-  if (preset !== "custom" && [...r].some((x) => x.startsWith("m_") || x.startsWith("ap_"))) preset = "custom";
+  if (preset !== "custom" && [...r].some((x) => (x.startsWith("m_") && !(preset === "counter" && x === roleView("offrandes"))) || x.startsWith("ap_"))) preset = "custom";
   return { admin: false, modules, approve: { treasurer: r.has("treasurer") || r.has("ap_treasurer"), pastor: r.has("pastor") || r.has("ap_pastor") }, preset };
 }
 
 /** Rôles à enregistrer pour un rôle prêt à l'emploi ou des droits personnalisés. */
 export function rolesFor(preset: Preset, modules?: Partial<Record<ModuleKey, Level>>, approve?: { treasurer?: boolean; pastor?: boolean }): string[] {
+  // Le compteur porte aussi la lecture des offrandes (règles d'accès de la base)
+  if (preset === "counter") return ["counter", roleView("offrandes")];
   if (preset !== "custom") return [preset];
   const out: string[] = [];
   for (const m of MODULES) {
@@ -63,7 +67,7 @@ export function rolesFor(preset: Preset, modules?: Partial<Record<ModuleKey, Lev
   return out.length ? out : ["reader"];
 }
 
-export const ALLOWED_ROLE = /^(admin|treasurer|pastor|reader|ap_treasurer|ap_pastor|m_(citeroyale|besoins|remboursements|offrandes|depenses|depots|tresorerie|parametres)_(view|edit))$/;
+export const ALLOWED_ROLE = /^(admin|treasurer|pastor|reader|counter|ap_treasurer|ap_pastor|m_(citeroyale|besoins|remboursements|offrandes|depenses|depots|tresorerie|parametres)_(view|edit))$/;
 
 /** Module auquel appartiennent les lignes de chaque table. "base" = visible par tout membre de l'église. */
 export const TABLE_MODULE: Record<string, ModuleKey | "base" | "audit"> = {

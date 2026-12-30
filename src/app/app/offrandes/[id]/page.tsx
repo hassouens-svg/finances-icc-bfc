@@ -1,3 +1,4 @@
+import { ConfirmCountButton } from "@/components/offerings/confirm-count";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Query } from "@/lib/sb/compat";
@@ -84,6 +85,7 @@ export default async function SessionPage({ params }: { params: Promise<{ id: st
                 {s.gapCents ? `Écart de comptage : ${formatEuro(s.gapCents, { sign: true })}` : "Comptage conforme"}
               </div>
               {s.notes && <p className="mt-3 rounded-xl bg-surface p-3 text-[13px]">{s.notes}</p>}
+              {s.status === "draft" && (s.countedCashCents + s.countedChequeCents > 0) && s.counter1UserId !== ctx.user.id && s.counter2UserId !== ctx.user.id && !(s.counter1UserId && s.counter2UserId) && <ConfirmCountButton sessionId={id} />}
             </CardBody>
           </Card>
           <Card>
