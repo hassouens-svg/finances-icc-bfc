@@ -34,7 +34,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
           <Text>{lines.length} versement(s) entre le 1er janvier et le 31 décembre {year}. Forme du don : déclaration de don manuel. Nature : numéraire.</Text>
         </View>
         <Text style={{ marginTop: 30 }}>Fait le {new Date().toLocaleDateString("fr-FR")} — Le trésorier (signature)</Text>
-        <Text style={{ marginTop: 40, fontSize: 8, color: "#6B6B76" }}>Document généré par ICC BFC Finances. À vérifier par le trésorier avant remise (conformité du statut fiscal de l&apos;association).</Text>
+        <Text style={{ marginTop: 40, fontSize: 8, color: "#6B6B76" }}>Document généré par ICC BFC Finance. À vérifier par le trésorier avant remise (conformité du statut fiscal de l&apos;association).</Text>
       </Page>
     </Document>
   );

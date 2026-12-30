@@ -49,8 +49,14 @@ export type Settings = {
   noOfferingDays: number;
   fiscalReceipts: boolean;
   donorRetentionYears: number;
+  /** Jour du mois avant lequel le dépôt bancaire du mois précédent doit être fait. */
+  depositDueDay: number;
+  /** Justificatif obligatoire sur les demandes de remboursement. */
+  reimbReceiptRequired: boolean;
+  /** Rappel par mail aux responsables de département, en fin de mois. */
+  needsReminder: boolean;
 };
-export const DEFAULT_SETTINGS: Settings = { crPendingDays: 14, cashMaxCents: 150000, cashMaxDays: 10, noOfferingDays: 14, fiscalReceipts: false, donorRetentionYears: 6 };
+export const DEFAULT_SETTINGS: Settings = { crPendingDays: 14, cashMaxCents: 150000, cashMaxDays: 10, noOfferingDays: 14, fiscalReceipts: false, donorRetentionYears: 6, depositDueDay: 10, reimbReceiptRequired: true, needsReminder: true };
 
 export const getSettings = cache(unstable_cache(async (): Promise<Settings> => {
   const rows = await adminList<{ $id: string; $createdAt: string; $updatedAt: string; scope: string; key: string; valueJson: string }>("settings", [Query.equal("scope", "global")]);

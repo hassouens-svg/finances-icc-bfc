@@ -152,6 +152,8 @@ export const TABLES: TableDef[] = [
       id("departmentId"), text("reason"), date("expenseDate"), int("amountCents", true), str("wishedMethod", 20),
       en("status", REIMB_STATUSES, "submitted"), str("trackingToken", 64, true), text("rejectReason"), date("paidAt"),
       str("paidMethod", 20), id("paidProofFileId"), { key: "payeeBankInfo", type: "text" }, id("expenseId"),
+      // Remise en espèces : moment prévu, puis signature du bénéficiaire qui atteste la réception
+      str("payoutAt", 20), str("payoutPlace", 160), text("signatureData"), date("signedAt"), str("signedName", 160), str("signedVia", 20),
     ],
     indexes: [idx("churchStatus", "churchId", "status"), uniq("trackingToken", "trackingToken")],
   },

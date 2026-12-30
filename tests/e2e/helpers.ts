@@ -7,7 +7,13 @@ export async function login(page: Page, email: string) {
   await page.goto("/");
   await page.fill("#email", email);
   await page.fill("#password", PASSWORD);
-  await Promise.all([page.waitForURL("**/app**"), page.click("button[type=submit]")]);
+  await Promise.all([page.waitForURL(/\/(app|nouveau-mot-de-passe)/), page.click("button[type=submit]")]);
+  // Compte créé par quelqu'un d'autre : mot de passe à remplacer à la première connexion
+  if (page.url().includes("/nouveau-mot-de-passe")) {
+    await page.fill("#password", PASSWORD);
+    await page.fill("#confirm", PASSWORD);
+    await Promise.all([page.waitForURL("**/app**"), page.getByRole("button", { name: "Enregistrer et continuer" }).click()]);
+  }
 }
 
 export async function setView(page: Page, label: string) {

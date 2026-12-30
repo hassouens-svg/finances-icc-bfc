@@ -59,7 +59,7 @@ async function defaults() {
   const rows: Record<string, unknown>[] = [];
   const L = (kind: string, name: string, i: number, extra: Record<string, unknown> = {}) =>
     rows.push({ $id: ID.unique(), $permissions: RP, churchId: REGION, kind, name, sortOrder: i, isTithe: false, archived: false, ...extra });
-  ["Achats", "Événements", "Loyer", "Énergie", "Transport", "Matériel", "Social", "Missions", "Cité Royale", "Communication", "Entretien", "Autres"].forEach((n, i) => L("expense_category", n, i));
+  ["Achats", "Événements", "Transport", "Matériel", "Social", "Missions", "Projets soutenus", "Cité Royale", "Communication", "Entretien", "Autres"].forEach((n, i) => L("expense_category", n, i));
   [["Dîme", true], ["Offrande simple"], ["Offrande spéciale"], ["Don pour projet"], ["Action de grâce"], ["Autre"]].forEach(([n, t], i) => L("donation_type", n as string, i, { isTithe: !!t }));
   ["Matériel", "Financement", "Équipement", "Logistique", "Autre"].forEach((n, i) => L("cr_request_type", n, i));
   ["Culte du dimanche", "Culte de mi-semaine", "Veillée de prière", "Événement spécial"].forEach((n, i) => L("service", n, i));

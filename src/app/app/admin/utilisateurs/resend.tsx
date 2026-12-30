@@ -24,7 +24,7 @@ export function ResendInviteButton({ userId }: { userId: string }) {
       </Button>
       <Dialog open={!!link} onOpenChange={(o) => !o && setLink(null)}>
         <DialogContent title="Lien d'invitation" description="Valable 7 jours. Envoyez-le à la personne : elle choisira son mot de passe.">
-          {link && <LinkBox url={link} title="Votre accès à ICC BFC Finances" text="Bonjour, voici le lien pour activer votre compte ICC BFC Finances :" />}
+          {link && <LinkBox url={link} title="Votre accès à ICC BFC Finance" text="Bonjour, voici le lien pour activer votre compte ICC BFC Finance :" />}
         </DialogContent>
       </Dialog>
     </>

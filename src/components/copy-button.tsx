@@ -8,7 +8,7 @@ import { copyText, shareLink } from "@/lib/clipboard";
 import { cn } from "@/lib/utils";
 
 /** Bouton « Copier » : copie immédiate, retour visuel « Copié ✓ », et repli manuel si le navigateur refuse. */
-export function CopyButton({ value, label = "Copier", size = "sm", variant = "secondary", className }: { value: string; label?: string; size?: ButtonProps["size"]; variant?: ButtonProps["variant"]; className?: string }) {
+export function CopyButton({ value, label = "Copier", size = "sm", variant = "secondary", className, done: doneText = "Lien copié : collez-le où vous voulez." }: { value: string; label?: string; size?: ButtonProps["size"]; variant?: ButtonProps["variant"]; className?: string; done?: string }) {
   const [done, setDone] = React.useState(false);
   const [manual, setManual] = React.useState(false);
   return (
@@ -22,7 +22,7 @@ export function CopyButton({ value, label = "Copier", size = "sm", variant = "se
           const ok = await copyText(value);
           if (ok) {
             setDone(true);
-            toast.success("Lien copié : collez-le où vous voulez.");
+            toast.success(doneText);
             setTimeout(() => setDone(false), 2000);
           } else setManual(true);
         }}

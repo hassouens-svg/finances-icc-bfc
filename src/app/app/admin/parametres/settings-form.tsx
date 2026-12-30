@@ -11,10 +11,15 @@ export function SettingsForm({ s }: { s: Settings }) {
     <ActionForm action={saveSettingsAction} className="space-y-5">
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Plafond « En caisse »" hint="Alerte si l'argent non déposé dépasse ce montant."><AmountInput name="cashMax" defaultValue={centsToInput(s.cashMaxCents)} /></Field>
-        <Field label="Argent en caisse depuis plus de" hint="jours sans dépôt"><Input name="cashMaxDays" type="number" min={1} defaultValue={s.cashMaxDays} /></Field>
+        <Field label="Dépôt bancaire du mois à faire avant le" hint="jour du mois suivant (ex. 10)"><Input name="depositDueDay" type="number" min={1} max={28} defaultValue={s.depositDueDay} /></Field>
+        <input type="hidden" name="cashMaxDays" value={s.cashMaxDays} />
         <Field label="Demande Cité Royale « En attente » depuis plus de" hint="jours"><Input name="crPendingDays" type="number" min={1} defaultValue={s.crPendingDays} /></Field>
         <Field label="Église sans saisie d'offrande depuis" hint="jours"><Input name="noOfferingDays" type="number" min={1} defaultValue={s.noOfferingDays} /></Field>
         <Field label="Conservation des données donateurs" hint="années (RGPD)"><Input name="donorRetentionYears" type="number" min={1} defaultValue={s.donorRetentionYears} /></Field>
+      </div>
+      <div className="space-y-3 rounded-xl border border-border bg-surface p-4">
+        <Checkbox name="reimbReceiptRequired" defaultChecked={s.reimbReceiptRequired} label="Justificatif obligatoire sur les demandes de remboursement" />
+        <Checkbox name="needsReminder" defaultChecked={s.needsReminder} label="Rappel mensuel aux responsables de département (fin de mois, par mail)" />
       </div>
       <div className="rounded-xl border border-border bg-surface p-4">
         <Checkbox name="fiscalReceipts" defaultChecked={s.fiscalReceipts} label="Activer les reçus fiscaux annuels (PDF)" />

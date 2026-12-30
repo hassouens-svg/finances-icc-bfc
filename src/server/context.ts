@@ -13,7 +13,7 @@ import { computeAccess, type Access, type ModuleKey } from "@/lib/access";
 export const VIEW_COOKIE = "icc_view";
 
 export type AppContext = {
-  user: { id: string; name: string; email: string };
+  user: { id: string; name: string; email: string; mustChangePassword: boolean };
   isSuperAdmin: boolean;
   isMotherAdmin: boolean;
   /** super admin ou admin de l'église mère : voit toutes les églises */
@@ -91,7 +91,7 @@ export const getContext = cache(async (): Promise<AppContext | null> => {
   }
   const scopeIds = view === "all" ? churches.map((c) => c.$id) : view ? [view] : [];
   return {
-    user: { id: user.$id, name: user.name || user.email, email: user.email },
+    user: { id: user.$id, name: user.name || user.email, email: user.email, mustChangePassword: !!user.prefs?.mustChangePassword },
     isSuperAdmin, isMotherAdmin, isRegional, isGeneralTreasurer, isPrincipalPastor, seesAll, allChurches, cities, churches, roles, access, view, scopeIds,
     activeChurch: view === "all" ? null : churches.find((c) => c.$id === view) ?? null,
     motherChurch,

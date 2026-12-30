@@ -64,3 +64,11 @@ export function initials(name?: string | null) {
   if (!name) return "?";
   return name.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]!.toUpperCase()).join("");
 }
+
+/** Moment de remise saisi en heure locale (« 2027-01-10T13:00 ») → « dimanche 10 janvier à 13:00 ». */
+export function formatPayout(local?: string | null): string {
+  if (!local || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(local)) return "";
+  const d = new Date(`${local.slice(0, 16)}:00Z`);
+  const day = d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
+  return `${day} à ${local.slice(11, 16).replace(":", "h")}`;
+}

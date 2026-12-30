@@ -14,6 +14,10 @@ import { ApproveFundingDialog, ConvertFundingDialog } from "./dialogs";
 import { allowedTransitions } from "@/lib/transitions";
 import { formatEuro, formatDate } from "@/lib/format";
 import type { FundingRequest } from "@/lib/types";
+import { RequesterMessage } from "@/components/requester-message";
+import { fundingMessage } from "@/lib/messages";
+import { toWhatsApp } from "@/lib/phone";
+import { trackingUrl } from "@/server/notify";
 
 export default async function FundingDetail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -49,6 +53,7 @@ export default async function FundingDetail({ params }: { params: Promise<{ id: 
           <AttachmentsCard items={atts} entityType="funding_request" entityId={id} canUpload={manage} />
           <HistoryCard items={timeline} entityType="funding_request" entityId={id} canComment={manage} />
         </div>
+        <div className="space-y-5">
         <Card>
           <CardHeader title="Détail" />
           <CardBody>
@@ -60,6 +65,8 @@ export default async function FundingDetail({ params }: { params: Promise<{ id: 
             ]} />
           </CardBody>
         </Card>
+        {manage && <RequesterMessage message={fundingMessage(f, churchName(ctx, f.churchId), trackingUrl(f.trackingToken))} whatsapp={toWhatsApp(f.requesterPhone)} phone={f.requesterPhone} />}
+        </div>
       </div>
     </>
   );

@@ -164,7 +164,7 @@ export function DepartmentDialog({ churchId, dep }: { churchId: string; dep?: { 
 }
 
 export const LIST_KINDS: Record<string, { title: string; one: string; placeholder: string }> = {
-  expense_category: { title: "Catégories de dépenses", one: "catégorie", placeholder: "Énergie" },
+  expense_category: { title: "Catégories de dépenses", one: "catégorie", placeholder: "Transport" },
   donation_type: { title: "Types de dons", one: "type de don", placeholder: "Offrande spéciale" },
   cr_request_type: { title: "Types de demandes Cité Royale", one: "type de demande", placeholder: "Matériel" },
   service: { title: "Cultes & événements récurrents", one: "culte", placeholder: "Culte du dimanche" },

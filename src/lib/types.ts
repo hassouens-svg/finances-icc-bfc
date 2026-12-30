@@ -54,6 +54,7 @@ export type Reimbursement = ChurchScoped & {
   reason?: string | null; expenseDate?: string | null; amountCents: number; wishedMethod?: string | null; status: ReimbStatus;
   trackingToken: string; rejectReason?: string | null; paidAt?: string | null; paidMethod?: string | null; paidProofFileId?: string | null;
   payeeBankInfo?: string | null; expenseId?: string | null;
+  payoutAt?: string | null; payoutPlace?: string | null; signatureData?: string | null; signedAt?: string | null; signedName?: string | null; signedVia?: string | null;
 };
 
 export type SessionStatus = (typeof SESSION_STATUSES)[number];

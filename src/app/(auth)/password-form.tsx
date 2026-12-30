@@ -1,7 +1,7 @@
 "use client";
 import { ActionForm, SubmitButton, useFieldError } from "@/components/action-form";
 import { Field, Input } from "@/components/ui/input";
-import { setPasswordAction } from "@/server/actions/auth";
+import { setPasswordAction, firstPasswordAction } from "@/server/actions/auth";
 
 function Fields() {
   const err = useFieldError("confirm");
@@ -25,6 +25,15 @@ export function PasswordForm({ u, t, cta }: { u: string; t: string; cta: string 
       <input type="hidden" name="t" value={t} />
       <Fields />
       <SubmitButton size="lg" className="w-full">{cta}</SubmitButton>
+    </ActionForm>
+  );
+}
+
+export function FirstPasswordForm() {
+  return (
+    <ActionForm action={firstPasswordAction} className="space-y-4">
+      <Fields />
+      <SubmitButton size="lg" className="w-full">Enregistrer et continuer</SubmitButton>
     </ActionForm>
   );
 }

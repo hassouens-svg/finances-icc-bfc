@@ -10,7 +10,8 @@ import { DetailList } from "@/components/detail/blocks";
 import { CopyButton } from "@/components/copy-button";
 import { PublicShell } from "../../public-shell";
 import { logoUrl } from "@/lib/logo";
-import { formatEuro, formatDate } from "@/lib/format";
+import { formatEuro, formatDate, formatDateTime, formatPayout } from "@/lib/format";
+import { SignReceiptForm } from "./sign-form";
 import type { Church, FundingRequest, Reimbursement } from "@/lib/types";
 
 export const metadata = { title: "Suivi de ma demande", robots: { index: false } };
@@ -50,11 +51,19 @@ export default async function TrackingPage({ params, searchParams }: { params: P
             ] : [
               ["Montant", <span key="c" className="num">{formatEuro(r!.amountCents)}</span>], ["Motif", r!.reason], ["Date de la dépense", formatDate(r!.expenseDate)],
               ["Envoyée le", formatDate(r!.$createdAt)], ...(r!.rejectReason ? [["Motif du refus", r!.rejectReason]] as [string, string][] : []),
+              ...(r!.payoutAt && !r!.paidAt ? [["Remise prévue", `${formatPayout(r!.payoutAt)}${r!.payoutPlace ? `, ${r!.payoutPlace}` : ""}`]] as [string, string][] : []),
               ...(r!.paidAt ? [["Remboursée le", formatDate(r!.paidAt)]] as [string, string][] : []),
+              ...(r!.signedAt ? [["Réception signée", formatDateTime(r!.signedAt)]] as [string, string][] : []),
               ["Justificatifs", `${atts.length} fichier(s)`],
             ]} />
           </CardBody>
         </Card>
+        {r && ["approved", "paid"].includes(r.status) && !r.signedAt && (
+          <Card>
+            <CardHeader title="Confirmer la réception" />
+            <CardBody><SignReceiptForm token={token} name={r.requesterName} /></CardBody>
+          </Card>
+        )}
         <Card><CardHeader title="Étapes" /><CardBody><Timeline items={timeline} /></CardBody></Card>
       </div>
       <p className="mt-6 text-center text-[12px] text-muted">Une question ? Contactez la trésorerie de {church?.name}.</p>

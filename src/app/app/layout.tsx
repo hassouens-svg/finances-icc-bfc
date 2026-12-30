@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import { requireContext, canManage, canManageTeam, canSeeModule } from "@/server/context";
 import { MODULES } from "@/lib/access";
 import { getShellCounts } from "@/server/counts";
@@ -8,6 +9,7 @@ import { logoUrl } from "@/lib/logo";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const ctx = await requireContext();
+  if (ctx.user.mustChangePassword) redirect("/nouveau-mot-de-passe");
   const counts = await getShellCounts(ctx);
   const firstRole = ctx.activeChurch ? ctx.roles[ctx.activeChurch.$id]?.[0] : undefined;
   const roleLabel = ctx.isSuperAdmin ? ROLE_LABELS.superadmin! : ctx.isGeneralTreasurer ? "Trésorier général" : ctx.isPrincipalPastor ? "Pasteur principal" : ctx.isMotherAdmin ? ROLE_LABELS.admin! : firstRole ? ROLE_LABELS[firstRole]! : "Membre";

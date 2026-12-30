@@ -10,7 +10,7 @@ import { notifyApprovers, informPastors } from "../expenses";
 import { decide, currentRole } from "@/lib/workflow";
 import { zText, zCents, zDate, zId, zOptText, zBool } from "@/lib/zod";
 import { EXPENSE_PAY_METHODS } from "@/lib/schema";
-import { formatEuro } from "@/lib/format";
+import { formatEuro, formatPayout } from "@/lib/format";
 import { ROLE_LABELS } from "@/lib/status";
 import type { ActionResult } from "@/lib/action-types";
 import { submitExpenseInternal, payExpenseInternal } from "../expenses";
@@ -140,11 +140,16 @@ export async function deleteExpenseAction(fd: FormData): Promise<ActionResult> {
 }
 
 // ---------------- Remboursements ----------------
+const zPayoutAt = z.string().trim().optional().transform((v) => (v && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(v) ? v : null));
+const zSignature = z.string().regex(/^data:image\/png;base64,[A-Za-z0-9+/=]+$/, "Signature invalide : signez dans le cadre.").max(400_000, "Signature trop lourde.");
 /** Validation d'un remboursement : crée la dépense liée et l'engage dans le circuit. */
 export async function approveReimbursementAction(_: ActionResult | null, fd: FormData): Promise<ActionResult> {
   return run(async () => {
     const ctx = await requireContext();
-    const d = z.object({ id: z.string(), categoryId: z.string().min(1, "Choisissez une catégorie."), comment: z.string().trim().max(2000).optional() }).parse(Object.fromEntries(fd));
+    const d = z.object({
+      id: z.string(), categoryId: z.string().min(1, "Choisissez une catégorie."), comment: z.string().trim().max(2000).optional(),
+      payoutAt: zPayoutAt, payoutPlace: z.string().trim().max(160).optional().transform((v) => v || null),
+    }).parse(Object.fromEntries(fd));
     const r = await adminGet<Reimbursement>("reimbursements", d.id);
     if (!r) throw new UserError("Demande introuvable.");
     assertManage(ctx, r.churchId, "remboursements");
@@ -166,10 +171,12 @@ export async function approveReimbursementAction(_: ActionResult | null, fd: For
       await insert("attachments", r.churchId, { entityType: "expense", entityId: e.$id, fileId: a.fileId, bucket: a.bucket, name: a.name, mime: a.mime, size: a.size, uploadedBy: a.uploadedBy });
     }
     await submitExpenseInternal(ctx, e);
-    await patch("reimbursements", r.$id, { status: "approved", expenseId: e.$id });
+    await patch("reimbursements", r.$id, { status: "approved", expenseId: e.$id, payoutAt: d.payoutAt, payoutPlace: d.payoutPlace });
     await recordStatus({ id: ctx.user.id, name: ctx.user.name }, r.churchId, "reimbursement", r.$id, r.status, "approved", d.comment ?? null);
     await audit(ctx, r.churchId, "approve", "reimbursement", r.$id, `Remboursement ${r.reference} validé → dépense ${reference}`);
-    await notifyRequester(r.requesterEmail, `Votre demande ${r.reference} est validée`, "Validée", "Votre demande de remboursement a été validée. Le paiement sera effectué prochainement.", r.trackingToken);
+    const when = d.payoutAt ? `${formatPayout(d.payoutAt)}${d.payoutPlace ? `, ${d.payoutPlace}` : ""}` : null;
+    await notifyRequester(r.requesterEmail, `Votre demande ${r.reference} est validée`, "Validée",
+      `Votre demande de remboursement de ${formatEuro(r.amountCents)} est acceptée.${when ? ` Remise prévue : <b>${when}</b>.` : " Le moment de la remise vous sera communiqué."} Le jour de la remise, ouvrez votre suivi et signez pour confirmer la réception.`, r.trackingToken);
     revalidateApp();
     return { ok: true, message: "Remboursement validé : la dépense liée suit son circuit." };
   });
@@ -178,7 +185,10 @@ export async function approveReimbursementAction(_: ActionResult | null, fd: For
 export async function payReimbursementAction(_: ActionResult | null, fd: FormData): Promise<ActionResult> {
   return run(async () => {
     const ctx = await requireContext();
-    const d = z.object({ id: z.string(), paidAt: zDate("La date"), paidMethod: z.enum(["transfer", "cash", "cheque"]), payeeBankInfo: z.string().trim().max(200).optional() }).parse(Object.fromEntries(fd));
+    const d = z.object({
+      id: z.string(), paidAt: zDate("La date"), paidMethod: z.enum(["transfer", "cash", "cheque"]), payeeBankInfo: z.string().trim().max(200).optional(),
+      signature: zSignature.optional(), signedName: z.string().trim().max(160).optional(),
+    }).parse(Object.fromEntries(fd));
     const r = await adminGet<Reimbursement>("reimbursements", d.id);
     if (!r || !r.expenseId) throw new UserError("Demande introuvable ou non validée.");
     assertManage(ctx, r.churchId, "remboursements");
@@ -190,7 +200,11 @@ export async function payReimbursementAction(_: ActionResult | null, fd: FormDat
     const files = fd.getAll("files").filter((f): f is File => f instanceof File && f.size > 0);
     const proof = files.length ? await saveFiles(files, r.churchId, "reimbursement", r.$id, ctx.user.name) : [];
     const { encrypt } = await import("../crypto");
-    await patch("reimbursements", r.$id, { status: "paid", paidAt: d.paidAt, paidMethod: d.paidMethod, paidProofFileId: proof[0] ?? null, payeeBankInfo: d.payeeBankInfo ? encrypt(d.payeeBankInfo) : null });
+    await patch("reimbursements", r.$id, {
+      status: "paid", paidAt: d.paidAt, paidMethod: d.paidMethod, paidProofFileId: proof[0] ?? null, payeeBankInfo: d.payeeBankInfo ? encrypt(d.payeeBankInfo) : null,
+      ...(d.signature ? { signatureData: d.signature, signedAt: new Date().toISOString(), signedName: d.signedName || r.requesterName, signedVia: "guichet" } : {}),
+    });
+    if (d.signature) await audit(ctx, r.churchId, "update", "reimbursement", r.$id, `Réception signée par ${d.signedName || r.requesterName} (${r.reference})`);
     await recordStatus({ id: ctx.user.id, name: ctx.user.name }, r.churchId, "reimbursement", r.$id, r.status, "paid");
     await audit(ctx, r.churchId, "pay", "reimbursement", r.$id, `Remboursement ${r.reference} payé (${formatEuro(r.amountCents)})`);
     await notifyRequester(r.requesterEmail, `Votre remboursement ${r.reference} a été effectué`, "Remboursée", `Le remboursement de ${formatEuro(r.amountCents)} a été effectué.`, r.trackingToken);
@@ -284,3 +298,37 @@ export async function saveProjectAction(_: ActionResult | null, fd: FormData): P
   });
 }
 
+
+/** Remise planifiée ou modifiée après validation (date, heure, lieu). */
+export async function schedulePayoutAction(_: ActionResult | null, fd: FormData): Promise<ActionResult> {
+  return run(async () => {
+    const ctx = await requireContext();
+    const d = z.object({ id: z.string(), payoutAt: zPayoutAt, payoutPlace: z.string().trim().max(160).optional().transform((v) => v || null) }).parse(Object.fromEntries(fd));
+    const r = await adminGet<Reimbursement>("reimbursements", d.id);
+    if (!r) throw new UserError("Demande introuvable.");
+    assertManage(ctx, r.churchId, "remboursements");
+    if (!d.payoutAt) throw new UserError("Indiquez la date et l'heure de la remise.");
+    await patch("reimbursements", r.$id, { payoutAt: d.payoutAt, payoutPlace: d.payoutPlace });
+    const when = `${formatPayout(d.payoutAt)}${d.payoutPlace ? `, ${d.payoutPlace}` : ""}`;
+    await audit(ctx, r.churchId, "update", "reimbursement", r.$id, `Remise du remboursement ${r.reference} prévue ${when}`);
+    await notifyRequester(r.requesterEmail, `Remise de votre remboursement ${r.reference}`, "Remise prévue", `Votre remboursement de ${formatEuro(r.amountCents)} vous sera remis <b>${when}</b>. Ce jour-là, signez depuis votre suivi pour confirmer la réception.`, r.trackingToken);
+    revalidateApp();
+    return { ok: true, message: "Remise planifiée : le demandeur est prévenu par mail." };
+  });
+}
+
+/** Signature de réception recueillie par le trésorier (au guichet), après le paiement. */
+export async function signReimbursementAction(_: ActionResult | null, fd: FormData): Promise<ActionResult> {
+  return run(async () => {
+    const ctx = await requireContext();
+    const d = z.object({ id: z.string(), signature: zSignature, signedName: z.string().trim().min(2, "Indiquez le nom de la personne qui signe.").max(160) }).parse(Object.fromEntries(fd));
+    const r = await adminGet<Reimbursement>("reimbursements", d.id);
+    if (!r) throw new UserError("Demande introuvable.");
+    assertManage(ctx, r.churchId, "remboursements");
+    if (!["approved", "paid"].includes(r.status)) throw new UserError("La signature se fait à la remise d'un remboursement validé.");
+    await patch("reimbursements", r.$id, { signatureData: d.signature, signedAt: new Date().toISOString(), signedName: d.signedName, signedVia: "guichet" });
+    await audit(ctx, r.churchId, "update", "reimbursement", r.$id, `Réception signée par ${d.signedName} (${r.reference})`);
+    revalidateApp();
+    return { ok: true, message: "Signature enregistrée." };
+  });
+}

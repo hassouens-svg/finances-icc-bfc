@@ -49,7 +49,7 @@ function addSheet(wb: ExcelJS.Workbook, r: Report, churchLabel: string) {
 
 export async function toXlsx(r: Report, churchLabel: string) {
   const wb = new ExcelJS.Workbook();
-  wb.creator = "ICC BFC Finances";
+  wb.creator = "ICC BFC Finance";
   wb.created = new Date();
   if (r.sheets) r.sheets.forEach((s) => addSheet(wb, s, churchLabel));
   else addSheet(wb, r, churchLabel);
@@ -97,12 +97,12 @@ export async function toPdf(r: Report, churchLabel: string) {
   const reports = r.sheets ?? [r];
   const landscape = reports.some((x) => x.columns.length > 6);
   const doc = (
-    <Document title={r.title} author="ICC BFC Finances">
+    <Document title={r.title} author="ICC BFC Finance">
       {reports.map((rep, i) => (
         <Page key={i} size="A4" orientation={landscape ? "landscape" : "portrait"} style={s.page}>
           <View style={s.head}>
             <View>
-              <Text style={s.brand}>ICC BFC Finances</Text>
+              <Text style={s.brand}>ICC BFC Finance</Text>
               <Text style={s.title}>{rep.title}</Text>
               <Text style={s.sub}>{rep.subtitle || churchLabel}</Text>
             </View>

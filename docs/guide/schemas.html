@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="fr"><head><meta charset="utf-8">
-<title>ICC BFC Finances — Schémas de fonctionnement</title>
+<title>ICC BFC Finance — Schémas de fonctionnement</title>
 <style>
 @font-face { font-family: Inter; src: url(Inter.woff2) format("woff2"); font-weight: 100 900; }
 @page { size: 1920px 1080px; margin: 0; }
@@ -236,13 +236,13 @@ const NOTIFS = [
 // ---------- Construction ----------
 const deck = document.getElementById("deck");
 let page = 0;
-const foot = () => `<div class="foot"><b>ICC BFC Finances · Schémas de fonctionnement</b><span>${++page}</span></div>`;
+const foot = () => `<div class="foot"><b>ICC BFC Finance · Schémas de fonctionnement</b><span>${++page}</span></div>`;
 const add = (html, cls = "") => { const s = document.createElement("section"); s.className = "slide " + cls; s.innerHTML = html; deck.appendChild(s); return s; };
 
 add(`<div class="brand"><img src="logo.jpg" alt=""><p>Impact Centre Chrétien<span>Bourgogne-Franche-Comté</span></p></div>
   <div><p class="kicker" style="color:#a5b4fc">Guide de fonctionnement</p><h1 style="margin-top:20px">Qui fait quoi,<br>étape par étape</h1>
   <p class="lead">Un schéma par fonctionnalité : chaque ligne est un rôle, chaque case une étape, les actions automatiques de l'application en sombre.</p></div>
-  <p style="font-size:18px;color:#94a3b8">ICC BFC Finances · décembre 2026</p>`, "cover"); page++;
+  <p style="font-size:18px;color:#94a3b8">ICC BFC Finance · décembre 2026</p>`, "cover"); page++;
 
 add(`<p class="kicker">Sommaire</p><h2>Les schémas</h2>
   <div class="toc"><div><span>01</span>Architecture</div><div><span>02</span>Lire un schéma</div>${F.map((f, i) => `<div><span>${String(i + 3).padStart(2, "0")}</span>${f.t}</div>`).join("")}<div><span>${String(F.length + 3).padStart(2, "0")}</span>Notifications et alertes</div></div>${foot()}`);

@@ -8,7 +8,7 @@ import "./globals.css";
 import { SwRegister } from "@/components/sw-register";
 
 export const metadata: Metadata = {
-  title: { default: "ICC BFC Finances", template: "%s · ICC BFC Finances" },
+  title: { default: "ICC BFC Finance", template: "%s · ICC BFC Finance" },
   description: "Gestion financière des églises Impact Centre Chrétien — Bourgogne-Franche-Comté",
   manifest: "/manifest.webmanifest",
   appleWebApp: { capable: true, title: "ICC Finances", statusBarStyle: "default" },

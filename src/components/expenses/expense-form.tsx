@@ -18,7 +18,7 @@ export function ExpenseForm({ churches, categories, departments, projects, accou
   churches: { id: string; name: string }[]; categories: Opt[]; departments: Opt[]; projects: Opt[]; accounts: Opt[]; initial?: ExpenseInitial; defaultProjectId?: string;
 }) {
   const [churchId, setChurchId] = React.useState(initial?.churchId ?? churches[0]?.id ?? "");
-  const [method, setMethod] = React.useState(initial?.paymentMethod ?? "bank_transfer");
+  const [method, setMethod] = React.useState(initial?.paymentMethod ?? "cash");
   const [regul, setRegul] = React.useState(initial?.isRegularization ?? false);
   const f = <T extends Opt>(l: T[]) => l.filter((x) => x.churchId === churchId || x.churchId === "region");
   return (
@@ -44,7 +44,7 @@ export function ExpenseForm({ churches, categories, departments, projects, accou
         <Card>
           <CardHeader title="Paiement prévu" />
           <CardBody className="grid gap-4 sm:grid-cols-2">
-            <Field label="Mode de paiement"><Select name="paymentMethod" value={method} onChange={(e) => setMethod(e.target.value)}><option value="bank_transfer">Virement</option><option value="card">Carte</option><option value="cheque">Chèque</option><option value="cash">Espèces (caisse)</option></Select></Field>
+            <Field label="Mode de paiement"><Select name="paymentMethod" value={method} onChange={(e) => setMethod(e.target.value)}><option value="cash">Espèces (caisse)</option><option value="bank_transfer">Virement</option><option value="card">Carte</option><option value="cheque">Chèque</option></Select></Field>
             {method !== "cash" && <Field label="Compte bancaire"><Select name="bankAccountId" defaultValue={initial?.bankAccountId ?? ""} required>{f(accounts).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</Select></Field>}
             <div className="sm:col-span-2 rounded-xl border border-border bg-surface p-3.5">
               <Checkbox name="isRegularization" checked={regul} onChange={(e) => setRegul(e.target.checked)} label="Dépense déjà avancée par quelqu'un (régularisation)" />

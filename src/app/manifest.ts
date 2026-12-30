@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "ICC BFC Finances",
-    short_name: "ICC Finances",
+    name: "ICC BFC Finance",
+    short_name: "ICC Finance",
     description: "Gestion financière des églises ICC de Bourgogne-Franche-Comté",
     start_url: "/app",
     scope: "/",

@@ -455,10 +455,14 @@ export async function saveSettingsAction(_: ActionResult | null, fd: FormData): 
       noOfferingDays: z.coerce.number().int().min(1).max(90),
       fiscalReceipts: zBool(),
       donorRetentionYears: z.coerce.number().int().min(1).max(30),
+      depositDueDay: z.coerce.number().int().min(1).max(28),
+      reimbReceiptRequired: zBool(),
+      needsReminder: zBool(),
     }).parse(formToObject(fd));
     const values: Record<string, unknown> = {
       crPendingDays: d.crPendingDays, cashMaxCents: d.cashMax, cashMaxDays: d.cashMaxDays, noOfferingDays: d.noOfferingDays,
       fiscalReceipts: d.fiscalReceipts, donorRetentionYears: d.donorRetentionYears,
+      depositDueDay: d.depositDueDay, reimbReceiptRequired: d.reimbReceiptRequired, needsReminder: d.needsReminder,
     };
     const { db } = adminClient();
     for (const [key, value] of Object.entries(values)) {

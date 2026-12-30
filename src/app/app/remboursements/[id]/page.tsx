@@ -11,9 +11,13 @@ import { Card, CardHeader, CardBody } from "@/components/ui/card";
 import { StatusBadge } from "@/components/ui/badge";
 import { DetailList, AttachmentsCard, HistoryCard } from "@/components/detail/blocks";
 import { TransitionButton } from "@/components/detail/client";
-import { ApproveReimbursementDialog, PayReimbursementDialog } from "./dialogs";
+import { ApproveReimbursementDialog, PayReimbursementDialog, SchedulePayoutDialog, SignReceiptDialog } from "./dialogs";
+import { RequesterMessage } from "@/components/requester-message";
+import { reimbursementMessage } from "@/lib/messages";
+import { toWhatsApp } from "@/lib/phone";
+import { trackingUrl } from "@/server/notify";
 import { allowedTransitions } from "@/lib/transitions";
-import { formatEuro, formatDate } from "@/lib/format";
+import { formatEuro, formatDate, formatDateTime, formatPayout } from "@/lib/format";
 import { METHOD_LABELS } from "@/lib/status";
 import type { Expense, Reimbursement } from "@/lib/types";
 
@@ -39,7 +43,9 @@ export default async function ReimbursementPage({ params }: { params: Promise<{ 
           <>
             {transitions.map((t) => <TransitionButton key={t.to} entityType="reimbursement" entityId={id} {...t} />)}
             {["submitted", "checking"].includes(r.status) && <ApproveReimbursementDialog id={id} categories={forChurch(lk.categories, r.churchId).map((c) => ({ id: c.$id, name: c.name }))} />}
-            {r.status === "approved" && expense?.status === "approved" && <PayReimbursementDialog id={id} wished={r.wishedMethod ?? "transfer"} />}
+            {r.status === "approved" && <SchedulePayoutDialog id={id} at={r.payoutAt} place={r.payoutPlace} />}
+            {r.status === "paid" && !r.signedAt && <SignReceiptDialog id={id} requester={r.requesterName} />}
+            {r.status === "approved" && expense?.status === "approved" && <PayReimbursementDialog id={id} wished={r.wishedMethod ?? "cash"} requester={r.requesterName} />}
           </>
         ) : undefined}
       />
@@ -53,6 +59,7 @@ export default async function ReimbursementPage({ params }: { params: Promise<{ 
           <AttachmentsCard items={atts} entityType="reimbursement" entityId={id} canUpload={manage} />
           <HistoryCard items={timeline} entityType="reimbursement" entityId={id} canComment={manage} />
         </div>
+        <div className="space-y-5">
         <Card>
           <CardHeader title="Demande" />
           <CardBody>
@@ -62,10 +69,27 @@ export default async function ReimbursementPage({ params }: { params: Promise<{ 
               ["Date de la dépense", formatDate(r.expenseDate)], ["Montant", <span key="m" className="num">{formatEuro(r.amountCents)}</span>],
               ["Mode souhaité", METHOD_LABELS[r.wishedMethod ?? ""] ?? r.wishedMethod], ["Motif du refus", r.rejectReason ?? undefined],
               ["Dépense liée", expense ? <Link key="e" href={`/app/depenses/${expense.$id}`} className="text-accent">{expense.reference}</Link> : "—"],
+              ["Remise prévue", r.payoutAt ? `${formatPayout(r.payoutAt)}${r.payoutPlace ? `, ${r.payoutPlace}` : ""}` : "—"],
               ["Remboursée le", r.paidAt ? formatDate(r.paidAt) : "—"], ["Coordonnées (protégées)", bank ?? "—"],
             ]} />
           </CardBody>
         </Card>
+        {(r.signedAt || r.status === "paid") && (
+          <Card>
+            <CardHeader title="Signature de réception" />
+            <CardBody>
+              {r.signedAt && r.signatureData ? (
+                <>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={r.signatureData} alt={`Signature de ${r.signedName ?? r.requesterName}`} className="h-28 w-full rounded-lg border border-border bg-white object-contain" />
+                  <p className="mt-2 text-[13px] text-muted">{r.signedName} · {formatDateTime(r.signedAt)} · {r.signedVia === "lien" ? "depuis son lien de suivi" : "au guichet"}</p>
+                </>
+              ) : <p className="text-[14px] text-warning">Réception pas encore signée.</p>}
+            </CardBody>
+          </Card>
+        )}
+        {manage && <RequesterMessage message={reimbursementMessage(r, churchName(ctx, r.churchId), trackingUrl(r.trackingToken))} whatsapp={toWhatsApp(r.requesterPhone)} phone={r.requesterPhone} />}
+        </div>
       </div>
     </>
   );

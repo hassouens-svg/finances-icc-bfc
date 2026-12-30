@@ -49,7 +49,11 @@ export async function grantAccount(opts: {
     userId = (await users.create({ userId: ID.unique(), email: opts.email, password: opts.password || randomToken(24) + "aA1!", name: opts.name })).$id;
     isNew = true;
   } else if (opts.password) await users.updatePassword({ userId, password: opts.password });
-  if (opts.password) await users.updateEmailVerification({ userId, emailVerification: true });
+  if (opts.password) {
+    await users.updateEmailVerification({ userId, emailVerification: true });
+    const prefs = await users.getPrefs({ userId });
+    await users.updatePrefs({ userId, prefs: { ...prefs, mustChangePassword: true } });
+  }
   if (opts.superAdmin) {
     const u = await users.get({ userId });
     await users.updateLabels({ userId, labels: [...new Set([...(u.labels ?? []), "superadmin"])] });

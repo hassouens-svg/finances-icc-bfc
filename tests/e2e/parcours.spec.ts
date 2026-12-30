@@ -227,6 +227,7 @@ test("besoin public → suivi qui change de statut", async ({ page }) => {
   const pub = await page.context().browser()!.newPage();
   await pub.goto(new URL(url).pathname);
   await pub.fill("#requesterName", "Caleb E2E");
+  await pub.fill("#requesterPhone", "0611223344");
   await pub.fill("#requesterEmail", "caleb@example.com");
   await pub.locator("#departmentId").selectOption({ label: "Jeunesse" });
   await pub.fill("#title", "Ballons pour la sortie jeunesse");

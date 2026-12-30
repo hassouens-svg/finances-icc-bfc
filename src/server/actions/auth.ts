@@ -86,7 +86,26 @@ export async function changePasswordAction(_: ActionResult | null, fd: FormData)
     const user = await getCurrentUser();
     if (!user) throw new UserError("Session expirée.");
     const password = z.string().min(10, "10 caractères minimum.").parse(fd.get("password"));
-    await adminClient().users.updatePassword({ userId: user.$id, password });
+    const { users } = adminClient();
+    await users.updatePassword({ userId: user.$id, password });
+    if (user.prefs?.mustChangePassword) await users.updatePrefs({ userId: user.$id, prefs: { ...user.prefs, mustChangePassword: false } });
     return { ok: true, message: "Mot de passe modifié." };
   });
+}
+
+/** Première connexion : la personne remplace le mot de passe choisi par celui qui a créé son compte. */
+export async function firstPasswordAction(_: ActionResult | null, fd: FormData): Promise<ActionResult> {
+  const res = await run(async () => {
+    const user = await getCurrentUser();
+    if (!user) throw new UserError("Session expirée : reconnectez-vous.");
+    const d = z.object({ password: z.string().min(10, "10 caractères minimum."), confirm: z.string() })
+      .refine((x) => x.password === x.confirm, { message: "Les deux mots de passe ne correspondent pas.", path: ["confirm"] })
+      .parse(Object.fromEntries(fd));
+    const { users } = adminClient();
+    await users.updatePassword({ userId: user.$id, password: d.password });
+    await users.updatePrefs({ userId: user.$id, prefs: { ...(user.prefs ?? {}), mustChangePassword: false } });
+    await setSessionCookies(await Auth.signIn(user.email, d.password));
+  });
+  if (!res.ok) return res;
+  redirect("/app");
 }

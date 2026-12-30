@@ -1,3 +1,4 @@
+import { getSettings } from "@/server/lookups";
 import { Query } from "@/lib/sb/compat";
 import { Link2Off } from "lucide-react";
 import { adminList, adminGet } from "@/server/data";
@@ -25,7 +26,7 @@ export default async function PublicLinkPage({ params }: { params: Promise<{ tok
       <p className="mb-6 mt-1 text-[15px] text-muted">
         {link.kind === "funding" ? `Votre demande sera étudiée par la trésorerie de ${church.name}${fixedDep ? ` pour le département ${fixedDep.name}` : ""}.` : `Pour une dépense que vous avez avancée pour ${church.name}. Joignez obligatoirement la photo du justificatif.`}
       </p>
-      <PublicForm token={token} kind={link.kind} churchName={church.name} departments={deps.map((d) => ({ id: d.$id, name: d.name }))} fixedDepartment={fixedDep?.name} />
+      <PublicForm token={token} kind={link.kind} churchName={church.name} departments={deps.map((d) => ({ id: d.$id, name: d.name }))} fixedDepartment={fixedDep?.name} receiptRequired={(await getSettings()).reimbReceiptRequired} />
     </PublicShell>
   );
 }

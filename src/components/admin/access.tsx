@@ -81,7 +81,7 @@ export function CreateAccountDialog({ churches, defaultChurchId, canMother = fal
           {link ? (
             <div className="space-y-4">
               <p className="text-[14px]">Compte créé. Envoyez ce lien à la personne (valable 7 jours) pour qu&apos;elle choisisse son mot de passe :</p>
-              <LinkBox url={link} title="Votre accès à ICC BFC Finances" text="Bonjour, voici le lien pour activer votre compte ICC BFC Finances :" />
+              <LinkBox url={link} title="Votre accès à ICC BFC Finance" text="Bonjour, voici le lien pour activer votre compte ICC BFC Finance :" />
               <Button variant="secondary" onClick={() => setOpen(false)}>Fermer</Button>
             </div>
           ) : (
