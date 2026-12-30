@@ -169,6 +169,10 @@ export function assertTeam(ctx: AppContext, churchId: string) {
 export function canCreateChurches(ctx: AppContext) {
   return ctx.isRegional || ctx.isGeneralTreasurer;
 }
+/** Qui tient les enveloppes des églises annexes : les trésoriers généraux et l'église mère. */
+export function canHoldRemittances(ctx: AppContext) {
+  return ctx.isRegional || ctx.isGeneralTreasurer;
+}
 export function assertChurchCreator(ctx: AppContext) {
   if (!canCreateChurches(ctx)) throw new ForbiddenError("Réservé à l'église mère et au trésorier général.");
 }

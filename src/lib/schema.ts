@@ -73,6 +73,8 @@ export const TABLES: TableDef[] = [
       str("name", 160, true), str("slug", 60, true), id("cityId"), str("address", 400), bool("isMother"),
       id("parentChurchId"), str("pastorName", 160), id("logoFileId"), str("teamId", 36, true), str("refPrefix", 6, true),
       bool("active", true), bool("allowLocalLists", true),
+      // Famille connectée : remet son argent à l'église mère, qui le dépose en banque en son nom
+      bool("depositsViaMother"),
     ],
     indexes: [uniq("slug", "slug"), idx("cityId", "cityId"), idx("isMother", "isMother")],
   },
@@ -235,6 +237,15 @@ export const TABLES: TableDef[] = [
     ],
     indexes: [idx("churchStatus", "churchId", "status"), idx("churchDate", "churchId", "date")],
   },
+  {
+    // Enveloppe d'une église annexe gardée par l'église mère : remises du dimanche, sorties, versements
+    id: "local_remittances", name: "Remises des églises annexes", tablePermissions: "none",
+    columns: [
+      ...church, str("reference", 30, true), date("date", true), en("kind", ["remise", "depense", "versement", "rendu"]), int("amountCents", true),
+      str("label", 200), str("broughtBy", 160), str("receivedByName", 160), id("receivedById"), text("note"),
+    ],
+    indexes: [idx("churchDate", "churchId", "date")],
+  },
 
   {
     // Charges fixes / récurrentes de chaque église (loyer, énergie, assurance…)
@@ -252,7 +263,7 @@ export const TABLES: TableDef[] = [
     id: "cash_movements", name: "Grand livre (mouvements)", tablePermissions: "none",
     columns: [
       ...church, date("date", true), str("account", 60, true), en("direction", ["in", "out"]), int("amountCents", true),
-      en("sourceType", ["offering_line", "deposit", "expense", "opening", "adjustment", "other_income"]), id("sourceId"), str("label", 200),
+      en("sourceType", ["offering_line", "deposit", "expense", "opening", "adjustment", "other_income", "remittance"]), id("sourceId"), str("label", 200),
       str("category", 120),
     ],
     indexes: [idx("churchAccountDate", "churchId", "account", "date"), idx("source", "sourceType", "sourceId")],

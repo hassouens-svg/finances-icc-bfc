@@ -45,6 +45,7 @@ const churchSchema = z.object({
   refPrefix: z.string().trim().toUpperCase().regex(/^[A-Z]{2,5}$/, "Le préfixe doit faire 2 à 5 lettres (ex. BES)."),
   isMother: zBool(),
   allowLocalLists: zBool(),
+  depositsViaMother: zBool(),
 });
 
 export async function saveChurchAction(_: ActionResult | null, fd: FormData): Promise<ActionResult> {
@@ -70,7 +71,7 @@ export async function saveChurchAction(_: ActionResult | null, fd: FormData): Pr
       const isMother = ctx.isSuperAdmin ? d.isMother : before.isMother;
       await db.updateRow({
         databaseId: DATABASE_ID, tableId: "churches", rowId: d.id,
-        data: { name: d.name, cityId, address: d.address, pastorName: d.pastorName, refPrefix: d.refPrefix, isMother, allowLocalLists: d.allowLocalLists, parentChurchId: isMother ? null : mother && mother.$id !== d.id ? mother.$id : before.parentChurchId },
+        data: { name: d.name, cityId, address: d.address, pastorName: d.pastorName, refPrefix: d.refPrefix, isMother, allowLocalLists: d.allowLocalLists, depositsViaMother: isMother ? false : d.depositsViaMother, parentChurchId: isMother ? null : mother && mother.$id !== d.id ? mother.$id : before.parentChurchId },
       });
       if (isMother && !before.isMother) await setMotherFlags(d.id);
       const logo = fd.get("logo");
@@ -108,7 +109,7 @@ export async function saveChurchAction(_: ActionResult | null, fd: FormData): Pr
     await db.createRow({
       databaseId: DATABASE_ID, tableId: "churches", rowId: id,
       data: {
-        name: d.name, slug, cityId, address: d.address, pastorName: d.pastorName, refPrefix: d.refPrefix, isMother: d.isMother,
+        name: d.name, slug, cityId, address: d.address, pastorName: d.pastorName, refPrefix: d.refPrefix, isMother: d.isMother, depositsViaMother: d.isMother ? false : d.depositsViaMother,
         parentChurchId: d.isMother ? null : mother?.$id ?? null, teamId, active: true, allowLocalLists: d.allowLocalLists,
       },
       permissions: regionPermissions(),

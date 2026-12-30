@@ -21,11 +21,16 @@ export type City = Row & { name: string; region?: string | null; archived?: bool
 export type Church = Row & {
   name: string; slug: string; cityId?: string | null; address?: string | null; isMother: boolean; parentChurchId?: string | null;
   pastorName?: string | null; logoFileId?: string | null; teamId: string; refPrefix: string; active: boolean; allowLocalLists: boolean;
+  depositsViaMother?: boolean;
 };
 export type Department = ChurchScoped & { name: string; leaderName?: string | null; leaderEmail?: string | null; annualBudgetCents?: number | null };
 export type ListKind = "expense_category" | "donation_type" | "cr_request_type" | "service";
 export type ListItem = ChurchScoped & { kind: ListKind; name: string; code?: string | null; sortOrder: number; isTithe: boolean };
 export type BankAccount = ChurchScoped & { label: string; bankName?: string | null; ibanMasked?: string | null; openingBalanceCents: number; openingDate?: string | null };
+export type LocalRemittance = ChurchScoped & {
+  reference: string; date: string; kind: "remise" | "depense" | "versement" | "rendu"; amountCents: number; label?: string | null;
+  broughtBy?: string | null; receivedByName?: string | null; receivedById?: string | null; note?: string | null;
+};
 export type PublicLink = ChurchScoped & {
   kind: "funding" | "reimbursement"; departmentId?: string | null; token: string; label?: string | null; active: boolean;
   expiresAt?: string | null; submissionsCount: number;
@@ -101,7 +106,7 @@ export type Deposit = ChurchScoped & {
 
 export type CashMovement = ChurchScoped & {
   date: string; account: string; direction: "in" | "out"; amountCents: number;
-  sourceType: "offering_line" | "deposit" | "expense" | "opening" | "adjustment" | "other_income";
+  sourceType: "offering_line" | "deposit" | "expense" | "opening" | "adjustment" | "other_income" | "remittance";
   sourceId?: string | null; label?: string | null; category?: string | null;
 };
 export type Budget = ChurchScoped & { year: number; scope: "category" | "department"; scopeId: string; scopeName?: string | null; plannedCents: number };

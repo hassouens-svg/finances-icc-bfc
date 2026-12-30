@@ -1,6 +1,6 @@
 import { NoAccess } from "@/components/no-access";
 import Link from "next/link";
-import { Landmark, Plus, Wallet, AlertTriangle } from "lucide-react";
+import { Landmark, Plus, Wallet, AlertTriangle, HandCoins } from "lucide-react";
 import { Query } from "@/lib/sb/compat";
 import { requireContext, canManage, churchName, canSeeModule } from "@/server/context";
 import { listScoped } from "@/server/data";
@@ -45,7 +45,7 @@ export default async function DepositsPage({ searchParams }: { searchParams: Pro
   return (
     <>
       <PageHeader module={6} help="depots" title="Dépôts bancaires" description="L'argent « En caisse » part à la banque : préparé → déposé → confirmé sur le relevé."
-        actions={<><PeriodFilter value={period.key} from={sp.from} to={sp.to} />{canWrite && <Button asChild><Link href="/app/depots/nouveau"><Plus /> Nouveau dépôt</Link></Button>}</>} />
+        actions={<><PeriodFilter value={period.key} from={sp.from} to={sp.to} /><Button asChild variant="secondary"><Link href="/app/depots/remises"><HandCoins /> Remises des églises</Link></Button>{canWrite && <Button asChild><Link href="/app/depots/nouveau"><Plus /> Nouveau dépôt</Link></Button>}</>} />
       {balances.cash > settings.cashMaxCents && (
         <div className="mb-5 flex items-center gap-3 rounded-2xl border border-warning/30 bg-warning-soft px-4 py-3 text-[14px] text-warning">
           <AlertTriangle className="size-5 shrink-0" /> <span>La caisse dépasse le plafond de {formatEuro(settings.cashMaxCents)} : pensez à faire un dépôt.</span>

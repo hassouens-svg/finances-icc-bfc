@@ -73,6 +73,7 @@ export const TABLE_MODULE: Record<string, ModuleKey | "base" | "audit"> = {
   offering_sessions: "offrandes", offering_lines: "offrandes", donors: "offrandes",
   expenses: "depenses", approvals: "depenses", projects: "depenses", recurring_charges: "depenses",
   deposits: "depots",
+  local_remittances: "depots",
   cash_movements: "tresorerie", budgets: "tresorerie", bank_statement_lines: "tresorerie", period_locks: "tresorerie",
   departments: "base", bank_accounts: "base", public_links: "base", list_items: "base", approval_workflows: "base",
   audit_logs: "audit",

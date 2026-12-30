@@ -40,7 +40,7 @@ export default async function ChurchDetail({ params }: { params: Promise<{ id: s
         actions={
           <>
             <ChurchDialog cities={ctx.cities.map((x) => ({ value: x.$id, label: x.name }))} isSuperAdmin={ctx.isSuperAdmin}
-              church={{ id: c.$id, name: c.name, cityId: c.cityId, address: c.address, pastorName: c.pastorName, refPrefix: c.refPrefix, isMother: c.isMother, allowLocalLists: c.allowLocalLists, logoUrl: logoUrl(c) }} />
+              church={{ id: c.$id, name: c.name, cityId: c.cityId, address: c.address, pastorName: c.pastorName, refPrefix: c.refPrefix, depositsViaMother: !!c.depositsViaMother, isMother: c.isMother, allowLocalLists: c.allowLocalLists, logoUrl: logoUrl(c) }} />
             {!c.isMother && (
               <ActionButton variant={c.active ? "danger-soft" : "soft"} action={toggleChurchActiveAction} payload={{ id: c.$id }} confirm={c.active ? "Archiver cette église ? Ses données sont conservées." : undefined}>
                 {c.active ? "Archiver" : "Réactiver"}

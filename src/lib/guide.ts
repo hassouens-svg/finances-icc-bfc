@@ -95,12 +95,14 @@ export const MODULES: GuideModule[] = [
   {
     id: "depots", short: "Dépôts", num: 6, title: "Dépôts bancaires", href: "/app/depots",
     who: "Trésoriers",
-    summary: "Porter à la banque l'argent « En caisse » (espèces et chèques des offrandes).",
+    summary: "Porter à la banque l'argent « En caisse » chaque fin de mois, et suivre l'argent remis par les églises annexes.",
     steps: [
       { title: "Préparer le dépôt", text: "« Nouveau dépôt » : cochez les séances à déposer (ou un montant libre), vérifiez la liste des chèques.", href: "/app/depots/nouveau", cta: "Nouveau dépôt" },
       { title: "Bordereau", text: "Compte bancaire, date, déposant, n° et photo du bordereau." },
       { title: "Déposé", text: "Une fois l'argent remis : la caisse diminue, la banque augmente du même montant." },
       { title: "Confirmer sur le relevé", text: "Indiquez le montant crédité et la date de valeur ; un écart éventuel est signalé et corrigé en banque." },
+      { title: "Chaque fin de mois", text: "Le dépôt du mois se fait avant le 10 du mois suivant ; passé ce jour, une alerte et un rappel tous les 3 jours." },
+      { title: "Remises des églises annexes", text: "Chaque dimanche, l'argent apporté à Dijon est noté église par église : son enveloppe, ses sorties (dépense, versement au dépôt de Dijon, argent rendu) et son solde à jour.", href: "/app/depots/remises", cta: "Remises des églises" },
     ],
   },
   {

@@ -3,6 +3,7 @@ import { Query } from "@/lib/sb/compat";
 import { listScoped } from "./data";
 import { getSettings } from "./lookups";
 import { computeBalances } from "@/lib/finance";
+import { depositDue } from "@/lib/deposit-due";
 import type { AppContext } from "./context";
 import type { BankAccount, CashMovement, CrRequest, Expense, OfferingSession } from "@/lib/types";
 
@@ -24,9 +25,8 @@ export async function computeAlerts(ctx: AppContext, movs: CashMovement[], accou
     const cm = movs.filter((m) => m.churchId === id);
     const b = computeBalances(cm, accounts.filter((a) => a.churchId === id));
     if (b.cash > s.cashMaxCents) out.push({ churchId: id, tone: "negative", text: `Caisse trop élevée : ${(b.cash / 100).toLocaleString("fr-FR", { style: "currency", currency: "EUR" })}`, href: "/app/depots/nouveau" });
-    const lastCashOut = cm.filter((m) => m.account === "cash" && m.sourceType === "deposit").sort((a, c) => c.date.localeCompare(a.date))[0];
-    const lastCashIn = cm.filter((m) => m.account === "cash" && m.direction === "in").sort((a, c) => a.date.localeCompare(c.date)).find((m) => !lastCashOut || m.date > lastCashOut.date);
-    if (b.cash > 0 && lastCashIn && Date.now() - new Date(lastCashIn.date).getTime() > s.cashMaxDays * 86400000) out.push({ churchId: id, tone: "warning", text: `Argent en caisse depuis plus de ${s.cashMaxDays} jours`, href: "/app/depots/nouveau" });
+    const dd = depositDue(cm, s.depositDueDay);
+    if (dd.late) out.push({ churchId: id, tone: "negative", text: `Dépôt bancaire de ${dd.monthLabel} non fait : ${(dd.remaining / 100).toLocaleString("fr-FR", { style: "currency", currency: "EUR" })} à déposer`, href: "/app/depots/nouveau" });
     const crs = staleCr.filter((c) => c.churchId === id);
     if (crs.length) out.push({ churchId: id, tone: "warning", text: `${crs.length} demande(s) Cité Royale en attente depuis plus de ${s.crPendingDays} jours`, href: "/app/cite-royale" });
     const le = lateExpenses.filter((e) => e.churchId === id);

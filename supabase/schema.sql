@@ -41,7 +41,8 @@ create table if not exists "churches" (
   "teamId" text not null,
   "refPrefix" text not null,
   "active" boolean default true,
-  "allowLocalLists" boolean default true
+  "allowLocalLists" boolean default true,
+  "depositsViaMother" boolean default false
 );
 create unique index if not exists "churches_slug" on "churches" ("slug");
 create index if not exists "churches_cityId" on "churches" ("cityId");
@@ -214,7 +215,13 @@ create table if not exists "reimbursements" (
   "paidMethod" text,
   "paidProofFileId" text,
   "payeeBankInfo" text,
-  "expenseId" text
+  "expenseId" text,
+  "payoutAt" text,
+  "payoutPlace" text,
+  "signatureData" text,
+  "signedAt" timestamptz,
+  "signedName" text,
+  "signedVia" text
 );
 create index if not exists "reimbursements_churchStatus" on "reimbursements" ("churchId", "status");
 create unique index if not exists "reimbursements_trackingToken" on "reimbursements" ("trackingToken");
@@ -397,6 +404,24 @@ create table if not exists "deposits" (
 );
 create index if not exists "deposits_churchStatus" on "deposits" ("churchId", "status");
 create index if not exists "deposits_churchDate" on "deposits" ("churchId", "date");
+create table if not exists "local_remittances" (
+  id text primary key,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  "churchId" text not null,
+  "createdBy" text,
+  "archived" boolean default false,
+  "reference" text not null,
+  "date" timestamptz not null,
+  "kind" text not null,
+  "amountCents" bigint not null,
+  "label" text,
+  "broughtBy" text,
+  "receivedByName" text,
+  "receivedById" text,
+  "note" text
+);
+create index if not exists "local_remittances_churchDate" on "local_remittances" ("churchId", "date");
 create table if not exists "recurring_charges" (
   id text primary key,
   created_at timestamptz not null default now(),
@@ -588,6 +613,7 @@ drop trigger if exists touch_projects on "projects"; create trigger touch_projec
 drop trigger if exists touch_approval_workflows on "approval_workflows"; create trigger touch_approval_workflows before update on "approval_workflows" for each row execute function app_touch_updated_at();
 drop trigger if exists touch_approvals on "approvals"; create trigger touch_approvals before update on "approvals" for each row execute function app_touch_updated_at();
 drop trigger if exists touch_deposits on "deposits"; create trigger touch_deposits before update on "deposits" for each row execute function app_touch_updated_at();
+drop trigger if exists touch_local_remittances on "local_remittances"; create trigger touch_local_remittances before update on "local_remittances" for each row execute function app_touch_updated_at();
 drop trigger if exists touch_recurring_charges on "recurring_charges"; create trigger touch_recurring_charges before update on "recurring_charges" for each row execute function app_touch_updated_at();
 drop trigger if exists touch_cash_movements on "cash_movements"; create trigger touch_cash_movements before update on "cash_movements" for each row execute function app_touch_updated_at();
 drop trigger if exists touch_budgets on "budgets"; create trigger touch_budgets before update on "budgets" for each row execute function app_touch_updated_at();
@@ -648,6 +674,7 @@ alter table "projects" enable row level security; drop policy if exists app_read
 alter table "approval_workflows" enable row level security; drop policy if exists app_read on "approval_workflows";
 alter table "approvals" enable row level security; drop policy if exists app_read on "approvals";
 alter table "deposits" enable row level security; drop policy if exists app_read on "deposits";
+alter table "local_remittances" enable row level security; drop policy if exists app_read on "local_remittances";
 alter table "recurring_charges" enable row level security; drop policy if exists app_read on "recurring_charges";
 alter table "cash_movements" enable row level security; drop policy if exists app_read on "cash_movements";
 alter table "budgets" enable row level security; drop policy if exists app_read on "budgets";
@@ -679,6 +706,7 @@ create policy app_read on "projects" for select to authenticated using (app_can_
 create policy app_read on "approval_workflows" for select to authenticated using (app_can_read("churchId", 'base'));
 create policy app_read on "approvals" for select to authenticated using (app_can_read("churchId", 'depenses'));
 create policy app_read on "deposits" for select to authenticated using (app_can_read("churchId", 'depots'));
+create policy app_read on "local_remittances" for select to authenticated using (app_can_read("churchId", 'depots'));
 create policy app_read on "recurring_charges" for select to authenticated using (app_can_read("churchId", 'depenses'));
 create policy app_read on "cash_movements" for select to authenticated using (app_can_read("churchId", 'tresorerie'));
 create policy app_read on "budgets" for select to authenticated using (app_can_read("churchId", 'tresorerie'));
@@ -692,7 +720,7 @@ create policy app_read on "audit_logs" for select to authenticated using (app_ca
 create policy app_read on memberships for select to authenticated using ("userId" = auth.uid()::text);
 
 do $$ declare t text; begin
-  foreach t in array array['cities','churches','departments','list_items','bank_accounts','settings','public_links','cr_requests','funding_requests','reimbursements','offering_sessions','offering_lines','donors','expenses','projects','approval_workflows','approvals','deposits','recurring_charges','cash_movements','budgets','bank_statement_lines','period_locks','attachments','comments','status_history','notifications'] loop
+  foreach t in array array['cities','churches','departments','list_items','bank_accounts','settings','public_links','cr_requests','funding_requests','reimbursements','offering_sessions','offering_lines','donors','expenses','projects','approval_workflows','approvals','deposits','local_remittances','recurring_charges','cash_movements','budgets','bank_statement_lines','period_locks','attachments','comments','status_history','notifications'] loop
     if not exists (select 1 from pg_publication_tables where pubname = 'supabase_realtime' and tablename = t) then
       execute format('alter publication supabase_realtime add table %I', t);
     end if;

@@ -13,7 +13,7 @@ export type Movement = {
   account: string;
   direction: "in" | "out";
   amountCents: number;
-  sourceType: "offering_line" | "deposit" | "expense" | "opening" | "adjustment" | "other_income";
+  sourceType: "offering_line" | "deposit" | "expense" | "opening" | "adjustment" | "other_income" | "remittance";
   sourceId?: string | null;
   label?: string;
   category?: string | null;
@@ -131,7 +131,7 @@ export function monthlyFlows(movs: Pick<Movement, "date" | "direction" | "amount
   const map = new Map(months.map((m) => [m, { month: m, in: 0, out: 0 }]));
   for (const m of movs) {
     // Les dépôts sont des transferts internes caisse → banque : ni entrée ni sortie.
-    if (m.sourceType === "deposit" || m.sourceType === "opening") continue;
+    if (m.sourceType === "deposit" || m.sourceType === "opening" || m.sourceType === "remittance") continue;
     const d = new Date(m.date);
     const k = `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
     const row = map.get(k);

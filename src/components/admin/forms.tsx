@@ -105,7 +105,7 @@ function AccountFields({ prefix, title, nameLabel, required = true }: { prefix: 
 
 export function ChurchDialog({
   church, cities, isSuperAdmin, defaultMother = false,
-}: { church?: { id: string; name: string; cityId?: string | null; address?: string | null; pastorName?: string | null; refPrefix: string; isMother: boolean; allowLocalLists: boolean; logoUrl?: string | null }; cities: Opt[]; isSuperAdmin: boolean; defaultMother?: boolean }) {
+}: { church?: { id: string; name: string; cityId?: string | null; address?: string | null; pastorName?: string | null; refPrefix: string; isMother: boolean; allowLocalLists: boolean; depositsViaMother?: boolean; logoUrl?: string | null }; cities: Opt[]; isSuperAdmin: boolean; defaultMother?: boolean }) {
   const [mother, setMother] = React.useState(church?.isMother ?? (isSuperAdmin && defaultMother));
   return (
     <FormDialog
@@ -138,6 +138,7 @@ export function ChurchDialog({
       <LogoPicker current={church?.logoUrl} />
       <div className="space-y-2.5 rounded-xl bg-surface p-3.5">
         <Checkbox name="allowLocalLists" label="Autoriser cette église à ajouter ses propres catégories et types" defaultChecked={church?.allowLocalLists ?? true} />
+        {!mother && <Checkbox name="depositsViaMother" label="Famille connectée : remet son argent à l'église mère (pas de dépôt bancaire à son nom)" defaultChecked={church?.depositsViaMother ?? true} />}
       </div>
     </FormDialog>
   );
