@@ -32,6 +32,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             __html: `try{var t=localStorage.getItem('icc-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}`,
           }}
         />
+        {/* Mesure d'audience AO Cockpit (sans cookie) */}
+        <script defer src="https://ao-solutions-digital.hassouens.workers.dev/t.js" data-site="finances-icc" />
       </head>
       <body>
         {children}
